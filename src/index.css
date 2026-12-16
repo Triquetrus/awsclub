@@ -30,6 +30,68 @@
   }
 }
 
+@layer components {
+  /* Subtle static studio backdrop behind light sections so translucent glass cards read cleanly */
+  .section-glass-backdrop {
+    background-color: #eef3f9;
+    background-image:
+      radial-gradient(62% 55% at 12% 14%, rgba(255, 153, 0, 0.085) 0%, rgba(255, 153, 0, 0) 68%),
+      radial-gradient(58% 60% at 88% 22%, rgba(56, 108, 176, 0.095) 0%, rgba(56, 108, 176, 0) 70%),
+      linear-gradient(180deg, #f3f6fb 0%, #eaeff6 100%);
+  }
+
+  /* Translucent macOS-like glass light card: semi-transparent surface, bright top glass bevel, dual shadows (no blur on text) */
+  .surface-card-light {
+    border-radius: 15px;
+    background: linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(255, 255, 255, 0.62) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    outline: 1px solid rgba(22, 29, 38, 0.09);
+    outline-offset: -1px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.98),
+      inset 0 -1px 0 rgba(22, 29, 38, 0.04),
+      0 1px 2px rgba(22, 29, 38, 0.08),
+      0 14px 30px -14px rgba(22, 29, 38, 0.16);
+  }
+
+  /* Translucent dark navy glass card: layered navy sheen, cool glass rim, dual shadows */
+  .surface-card-dark {
+    border-radius: 15px;
+    background: linear-gradient(
+      155deg,
+      rgba(34, 47, 65, 0.92) 0%,
+      rgba(22, 31, 44, 0.97) 100%
+    );
+    border: 1px solid rgba(186, 210, 240, 0.26);
+    box-shadow:
+      inset 0 1px 0 rgba(241, 245, 249, 0.24),
+      inset 0 -1px 0 rgba(9, 13, 20, 0.45),
+      0 1px 2px rgba(9, 13, 20, 0.5),
+      0 18px 38px -14px rgba(9, 13, 20, 0.46);
+  }
+
+  /* Slim translucent glass callout */
+  .surface-callout {
+    border-radius: 14px;
+    background: linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.8) 0%,
+      rgba(255, 255, 255, 0.64) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    outline: 1px solid rgba(22, 29, 38, 0.09);
+    outline-offset: -1px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.98),
+      0 1px 2px rgba(22, 29, 38, 0.07),
+      0 10px 22px -12px rgba(22, 29, 38, 0.13);
+  }
+}
+
 .btn-interactive {
   transition-property: background-color, border-color, color, transform, box-shadow;
   transition-duration: 165ms;
@@ -42,7 +104,7 @@
 
 .section-reveal {
   transition-property: opacity, transform;
-  transition-duration: 360ms;
+  transition-duration: 320ms;
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
