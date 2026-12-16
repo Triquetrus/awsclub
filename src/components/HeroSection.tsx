@@ -56,13 +56,6 @@ export function HeroSection() {
                   {register.label}
                 </span>
               )}
-
-              <a
-                href="#demo"
-                className="inline-flex items-center justify-center min-h-[46px] px-4 py-3 text-sm font-semibold text-[#161D26] hover:text-slate-700 underline underline-offset-4 decoration-slate-300 hover:decoration-[#161D26] whitespace-nowrap shrink-0 transition-colors"
-              >
-                See how this page loaded
-              </a>
             </div>
 
             <p className="mt-4 text-xs sm:text-sm text-slate-500">
@@ -123,7 +116,7 @@ export function HeroSection() {
                   Builders
                 </text>
                 <text x="32" y="65" fill="#94A3B8" fontSize="10" fontFamily="system-ui, sans-serif">
-                  First-year peers
+                  RIT students
                 </text>
 
                 <path d="M 118 52 L 154 52" stroke="#FF9900" strokeWidth="2" strokeDasharray="4 4" />

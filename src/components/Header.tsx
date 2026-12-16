@@ -38,7 +38,7 @@ export function Header() {
             href="#demo"
             className="inline-flex items-center min-h-[44px] px-1 hover:text-[#161D26] hover:underline underline-offset-4 decoration-[#FF9900] decoration-2 whitespace-nowrap shrink-0 transition-colors"
           >
-            3D Demo
+            Cloud Demo
           </a>
           <a
             href="#faq"

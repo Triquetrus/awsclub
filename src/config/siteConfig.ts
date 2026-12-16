@@ -44,10 +44,10 @@ export const siteConfig: SiteConfig = {
   clubName: 'AWS Student Builder Group',
   institutionShort: 'RIT',
   institutionFull: 'Rajarambapu Institute of Technology',
-  recruitmentRound: 'First-year recruitment',
+  recruitmentRound: 'Student recruitment',
   registrationStatus: 'open',
   deadlineIst: null,
   verifiedContact: null,
-  canonicalSiteUrl: null,
+  canonicalSiteUrl: 'https://awsclub-rit.vercel.app/',
   formResponderUrl: 'https://forms.gle/xs2fhzgeBJMfphLQ8',
 };

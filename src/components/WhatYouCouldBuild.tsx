@@ -31,7 +31,7 @@ const EXAMPLES: ExampleItem[] = [
     number: '02.',
     title: 'Help run a beginner cloud workshop',
     description:
-      'Test step-by-step lab guides ahead of time and help first-year peers through hands-on sessions.',
+      'Test step-by-step lab guides ahead of time and help fellow students through hands-on sessions.',
     illustration: (
       <svg viewBox="0 0 280 120" className="w-full h-28" aria-hidden="true">
         <rect x="12" y="12" width="256" height="96" rx="6" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />

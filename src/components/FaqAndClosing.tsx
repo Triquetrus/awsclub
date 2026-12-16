@@ -9,7 +9,7 @@ const FAQS = [
   },
   {
     q: 'Who is this recruitment round for?',
-    a: `This round is open to students at ${siteConfig.institutionFull} (${siteConfig.institutionShort}), with a focus on first-year students looking to learn and build with peers.`,
+    a: `This round is open to ${siteConfig.institutionShort} students from all years looking to learn and build with peers. Beginners are welcome.`,
   },
   {
     q: 'How does registration work?',
@@ -141,7 +141,7 @@ export function FaqAndClosing() {
               About
             </a>
             <a href="#demo" className="inline-flex items-center min-h-[44px] hover:text-white transition-colors">
-              3D Demo
+              Cloud Demo
             </a>
             <a href="#faq" className="inline-flex items-center min-h-[44px] hover:text-white transition-colors">
               FAQ

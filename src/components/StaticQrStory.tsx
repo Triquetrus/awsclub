@@ -1,51 +1,425 @@
 import React from 'react';
-import { siteConfig } from '../config/siteConfig';
+import {
+  DEMO_CHAPTERS,
+  DISPLAY_HOST,
+  getPosterQrMatrix,
+} from '../lib/posterQr';
 
 export interface StaticQrStoryProps {
-  activeStep?: number;
-  onSelectStep?: (stepIndex: number) => void;
+  mode: 'animated' | 'reduced-motion';
+  currentTime: number;
+  activeChapterIndex?: number;
+  onSelectChapter?: (chapterIndex: number) => void;
 }
 
-const FRAMES = [
-  {
-    step: 0,
-    timeLabel: '0–3s',
-    caption: 'The QR contains a link.',
-    detail: 'Scanning the campus poster extracts the public URL and places it in your mobile browser bar.',
-  },
-  {
-    step: 1,
-    timeLabel: '3–7s',
-    caption: 'Your browser asks the cloud for the page.',
-    detail: 'Opening that link sends an HTTPS request from your phone to the cloud host.',
-  },
-  {
-    step: 2,
-    timeLabel: '7–12s',
-    caption: 'The page opens on your phone.',
-    detail: 'The response returns and renders this exact recruitment page with the Register button.',
-  },
-];
+function clamp01(val: number): number {
+  return Math.max(0, Math.min(1, val));
+}
 
-export function StaticQrStory({ activeStep, onSelectStep }: StaticQrStoryProps) {
+function easeInOut(t: number): number {
+  const x = clamp01(t);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
+function quadPoint(
+  t: number,
+  p0: [number, number],
+  p1: [number, number],
+  p2: [number, number],
+): [number, number] {
+  const u = clamp01(t);
+  const inv = 1 - u;
+  return [
+    inv * inv * p0[0] + 2 * inv * u * p1[0] + u * u * p2[0],
+    inv * inv * p0[1] + 2 * inv * u * p1[1] + u * u * p2[1],
+  ];
+}
+
+function RealQrSvg({
+  x,
+  y,
+  size,
+}: {
+  x: number;
+  y: number;
+  size: number;
+}) {
+  const qr = getPosterQrMatrix();
+  const scale = size / qr.totalModules;
+  return (
+    <g transform={`translate(${x}, ${y})`}>
+      <rect x={0} y={0} width={size} height={size} rx={3} fill="#FFFFFF" />
+      <g transform={`scale(${scale})`}>
+        <path d={qr.svgPathData} fill="#161D26" />
+      </g>
+    </g>
+  );
+}
+
+function SingleSceneSvg({
+  t,
+  ariaLabel,
+}: {
+  t: number;
+  ariaLabel: string;
+}) {
+  const isScanPhase = t < 3.05;
+  const lockAlpha = clamp01((t - 0.95) / 0.5);
+  const chipAlpha = clamp01((t - 1.45) / 0.3);
+  const tapProgress = clamp01((t - 2.52) / 0.42);
+
+  const isOutbound = t >= 3.1 && t <= 5.65;
+  const outboundPos = quadPoint(
+    easeInOut((t - 3.1) / 2.55),
+    [352, 165],
+    [455, 86],
+    [556, 168],
+  );
+
+  const hostLit = t >= 5.65 && t <= 9.0;
+
+  const isReturn = t >= 6.85 && t <= 8.85;
+  const returnPos = quadPoint(
+    1 - easeInOut((t - 6.85) / 2.0),
+    [352, 165],
+    [455, 86],
+    [556, 168],
+  );
+
+  const showPage = t >= 8.85;
+  const headerAlpha = clamp01((t - 8.85) / 0.35);
+  const artworkAlpha = clamp01((t - 9.2) / 0.4);
+  const headlineAlpha = clamp01((t - 9.55) / 0.4);
+  const ctaAlpha = clamp01((t - 9.9) / 0.38);
+
+  return (
+    <svg
+      viewBox="0 0 720 405"
+      preserveAspectRatio="xMidYMid meet"
+      className="w-full h-full block"
+      role="img"
+      aria-label={ariaLabel}
+    >
+      {/* Matte navy stage matching #161D26 */}
+      <rect x="0" y="0" width="720" height="405" fill="#161D26" />
+      <ellipse cx="360" cy="348" rx="310" ry="38" fill="#1E2835" />
+      <ellipse cx="122" cy="344" rx="76" ry="12" fill="#0B1016" opacity="0.7" />
+      <ellipse cx="305" cy="348" rx="64" ry="11" fill="#0B1016" opacity="0.7" />
+      <ellipse cx="596" cy="342" rx="78" ry="12" fill="#0B1016" opacity="0.7" />
+
+      {/* 1. RIT Recruitment Poster (Left) */}
+      <g transform="translate(54, 72)">
+        <rect x="0" y="0" width="136" height="266" rx="6" fill="#1E293B" stroke="#334155" strokeWidth="2" />
+        <rect x="6" y="6" width="124" height="254" rx="4" fill="#FFFFFF" />
+        <rect x="6" y="6" width="124" height="58" rx="4" fill="#161D26" />
+        <rect x="6" y="60" width="124" height="4" fill="#FF9900" />
+        <text x="14" y="25" fill="#FF9900" fontSize="7.5" fontWeight="700" fontFamily="ui-monospace, monospace">
+          RIT · STUDENT
+        </text>
+        <text x="14" y="40" fill="#FFFFFF" fontSize="9.5" fontWeight="700" fontFamily="system-ui, sans-serif">
+          AWS Student
+        </text>
+        <text x="14" y="52" fill="#FFFFFF" fontSize="9.5" fontWeight="700" fontFamily="system-ui, sans-serif">
+          Builder Group
+        </text>
+        <text x="14" y="82" fill="#161D26" fontSize="10" fontWeight="700" fontFamily="system-ui, sans-serif">
+          Build with AWS
+        </text>
+        <text x="14" y="94" fill="#161D26" fontSize="10" fontWeight="700" fontFamily="system-ui, sans-serif">
+          at RIT.
+        </text>
+        <RealQrSvg x={23} y={108} size={90} />
+        <text x="68" y="216" textAnchor="middle" fill="#161D26" fontSize="7.5" fontWeight="600" fontFamily="ui-monospace, monospace">
+          {DISPLAY_HOST}
+        </text>
+        <text x="68" y="238" textAnchor="middle" fill="#64748B" fontSize="6.5" fontFamily="ui-monospace, monospace">
+          POSTER ILLUSTRATION
+        </text>
+      </g>
+
+      {/* Route curve between Phone and Vercel Host */}
+      <path
+        d="M 352 165 Q 455 86 556 168"
+        fill="none"
+        stroke={t >= 3.0 && t <= 9.2 ? '#475569' : '#263140'}
+        strokeWidth="3"
+        strokeDasharray="6 5"
+      />
+
+      {/* 2. Phone (Center) */}
+      <g transform="translate(232, 64)">
+        <rect x="0" y="0" width="146" height="282" rx="16" fill="#1E293B" stroke="#64748B" strokeWidth="2.5" />
+        <rect x="8" y="10" width="130" height="262" rx="10" fill={isScanPhase ? '#0D131A' : '#FFFFFF'} />
+
+        {isScanPhase ? (
+          <g>
+            {/* Camera Viewfinder showing real QR of poster */}
+            <text x="16" y="28" fill="#94A3B8" fontSize="7.5" fontWeight="700" fontFamily="ui-monospace, monospace">
+              CAMERA
+            </text>
+            {lockAlpha > 0.45 && (
+              <text x="130" y="28" textAnchor="end" fill="#FF9900" fontSize="7" fontWeight="700" fontFamily="ui-monospace, monospace">
+                QR LOCKED
+              </text>
+            )}
+            <rect x="18" y="38" width="110" height="176" rx="4" fill="#141D28" />
+            {/* Mini poster view inside phone camera */}
+            <rect x="28" y="46" width="90" height="132" rx="3" fill="#FFFFFF" />
+            <rect x="28" y="46" width="90" height="26" rx="3" fill="#161D26" />
+            <text x="34" y="62" fill="#FFFFFF" fontSize="6.5" fontWeight="700" fontFamily="system-ui, sans-serif">
+              Build with AWS at RIT.
+            </text>
+            <RealQrSvg x={39} y={82} size={68} />
+
+            {/* 4 Corner Brackets around QR inside phone */}
+            <g
+              stroke={lockAlpha > 0.35 ? '#FF9900' : '#E2E8F0'}
+              strokeWidth="2.5"
+              fill="none"
+              strokeLinecap="round"
+            >
+              <path d="M 36 92 L 36 80 L 48 80" />
+              <path d="M 98 80 L 110 80 L 110 92" />
+              <path d="M 36 140 L 36 152 L 48 152" />
+              <path d="M 98 152 L 110 152 L 110 140" />
+            </g>
+
+            {/* Native URL Chip */}
+            {chipAlpha > 0 && (
+              <g opacity={chipAlpha}>
+                <rect
+                  x="18"
+                  y="174"
+                  width="110"
+                  height="24"
+                  rx="6"
+                  fill={tapProgress > 0.15 ? '#FF9900' : '#FFFFFF'}
+                  stroke="#FF9900"
+                  strokeWidth="1.5"
+                />
+                <text
+                  x="73"
+                  y="189"
+                  textAnchor="middle"
+                  fill="#161D26"
+                  fontSize="7.5"
+                  fontWeight="700"
+                  fontFamily="ui-monospace, monospace"
+                >
+                  {DISPLAY_HOST}
+                </text>
+                {tapProgress > 0 && (
+                  <circle
+                    cx="92"
+                    cy="186"
+                    r={6 + tapProgress * 12}
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeWidth="2"
+                    opacity={1 - tapProgress}
+                  />
+                )}
+              </g>
+            )}
+
+            <circle cx="73" cy="244" r="11" fill="none" stroke="#334155" strokeWidth="2" />
+          </g>
+        ) : (
+          <g>
+            {/* Mobile Browser Chrome */}
+            <rect x="8" y="10" width="130" height="28" rx="6" fill="#F1F5F9" />
+            <rect x="14" y="16" width="118" height="16" rx="4" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+            <circle cx="22" cy="24" r="2.5" fill="#16A34A" />
+            <text x="29" y="26.5" fill="#161D26" fontSize="6.5" fontWeight="600" fontFamily="ui-monospace, monospace">
+              {DISPLAY_HOST}
+            </text>
+
+            {!showPage ? (
+              <g>
+                <rect
+                  x="8"
+                  y="36"
+                  width={t < 6.8 ? 54 : 108}
+                  height="2.5"
+                  fill="#FF9900"
+                />
+                <text x="73" y="152" textAnchor="middle" fill="#64748B" fontSize="8" fontFamily="system-ui, sans-serif">
+                  {t < 6.8 ? 'Requesting homepage...' : 'Receiving page files...'}
+                </text>
+              </g>
+            ) : (
+              <g>
+                {/* 1. Header */}
+                <g opacity={headerAlpha}>
+                  <rect x="8" y="38" width="130" height="24" fill="#FFFFFF" />
+                  <line x1="8" y1="62" x2="138" y2="62" stroke="#E2E8F0" strokeWidth="1" />
+                  <text x="15" y="53" fill="#161D26" fontSize="7" fontWeight="700" fontFamily="system-ui, sans-serif">
+                    AWS Student Builder
+                  </text>
+                  <rect x="103" y="43" width="29" height="13" rx="3" fill="#FF9900" />
+                  <text x="117.5" y="52" textAnchor="middle" fill="#161D26" fontSize="6" fontWeight="700" fontFamily="system-ui, sans-serif">
+                    Register
+                  </text>
+                </g>
+
+                {/* 2. Hero artwork */}
+                <g opacity={artworkAlpha}>
+                  <text x="15" y="75" fill="#475569" fontSize="5.5" fontWeight="600" fontFamily="system-ui, sans-serif">
+                    Student-led at RIT · Student recruitment
+                  </text>
+                  <rect x="15" y="81" width="116" height="44" rx="5" fill="#161D26" />
+                  <text x="73" y="102" textAnchor="middle" fill="#FFFFFF" fontSize="7.5" fontWeight="700" fontFamily="system-ui, sans-serif">
+                    AWS Student Builder Group
+                  </text>
+                  <rect x="24" y="110" width="42" height="10" rx="2" fill="none" stroke="#334155" strokeWidth="1" />
+                  <text x="45" y="117" textAnchor="middle" fill="#CBD5E1" fontSize="5" fontFamily="system-ui, sans-serif">
+                    RIT students
+                  </text>
+                  <rect x="78" y="110" width="42" height="10" rx="2" fill="none" stroke="#FF9900" strokeWidth="1" />
+                  <text x="99" y="117" textAnchor="middle" fill="#FF9900" fontSize="5" fontFamily="system-ui, sans-serif">
+                    Workshops
+                  </text>
+                </g>
+
+                {/* 3. Headline */}
+                <g opacity={headlineAlpha}>
+                  <text x="15" y="148" fill="#161D26" fontSize="13.5" fontWeight="800" fontFamily="system-ui, sans-serif">
+                    Build with AWS
+                  </text>
+                  <text x="15" y="164" fill="#161D26" fontSize="13.5" fontWeight="800" fontFamily="system-ui, sans-serif">
+                    at RIT.
+                  </text>
+                  <text x="15" y="179" fill="#475569" fontSize="6.8" fontFamily="system-ui, sans-serif">
+                    Learn cloud by building with
+                  </text>
+                  <text x="15" y="189" fill="#475569" fontSize="6.8" fontFamily="system-ui, sans-serif">
+                    other students. Beginners welcome.
+                  </text>
+                </g>
+
+                {/* 4. Orange Register button */}
+                <g opacity={ctaAlpha}>
+                  <rect x="15" y="202" width="76" height="22" rx="4" fill="#FF9900" />
+                  <text x="53" y="216" textAnchor="middle" fill="#161D26" fontSize="8" fontWeight="800" fontFamily="system-ui, sans-serif">
+                    Register →
+                  </text>
+                  <text x="15" y="236" fill="#64748B" fontSize="5.5" fontFamily="system-ui, sans-serif">
+                    Opens the official Google Form.
+                  </text>
+                </g>
+              </g>
+            )}
+          </g>
+        )}
+      </g>
+
+      {/* 3. Cloud Host · Vercel (Right) */}
+      <g transform="translate(534, 138)">
+        <g opacity={hostLit ? 1 : 0.45}>
+          <rect x="-4" y="-44" width="132" height="36" rx="6" fill="#1E293B" stroke="#FF9900" strokeWidth={hostLit ? 2 : 1} />
+          <rect x="6" y="-35" width="4" height="18" rx="1" fill="#FF9900" />
+          <text x="18" y="-26" fill="#FFFFFF" fontSize="10" fontWeight="700" fontFamily="system-ui, sans-serif">
+            Homepage files
+          </text>
+          <text x="18" y="-14" fill="#CBD5E1" fontSize="7.5" fontFamily="ui-monospace, monospace">
+            HTML · CSS · JS
+          </text>
+        </g>
+
+        <rect x="0" y="6" width="124" height="190" rx="8" fill="#1E293B" stroke="#334155" strokeWidth="2" />
+        <rect x="12" y="20" width="100" height="82" rx="5" fill="#0F172A" stroke="#334155" strokeWidth="1.5" />
+        <polygon points="62,32 76,56 48,56" fill="#FFFFFF" />
+        <text x="62" y="76" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="700" fontFamily="system-ui, sans-serif">
+          Cloud host
+        </text>
+        <text x="62" y="90" textAnchor="middle" fill="#CBD5E1" fontSize="9.5" fontWeight="700" fontFamily="system-ui, sans-serif">
+          Vercel
+        </text>
+
+        <circle
+          cx="62"
+          cy="128"
+          r="9"
+          fill={hostLit ? '#FF9900' : '#334155'}
+          stroke={hostLit ? '#FDE68A' : '#475569'}
+          strokeWidth="2"
+        />
+      </g>
+
+      {/* Outbound Orange Pulse: HTTPS request / GET / */}
+      {isOutbound && (
+        <g transform={`translate(${outboundPos[0]}, ${outboundPos[1]})`}>
+          <circle cx="0" cy="0" r="14" fill="#FF9900" opacity="0.28" />
+          <circle cx="0" cy="0" r="8" fill="#FF9900" stroke="#FFFFFF" strokeWidth="1.5" />
+          <g transform="translate(-96, -54)">
+            <rect x="0" y="0" width="124" height="36" rx="6" fill="#11171E" stroke="#FF9900" strokeWidth="2" />
+            <text x="62" y="16" textAnchor="middle" fill="#FFFFFF" fontSize="10.5" fontWeight="700" fontFamily="system-ui, sans-serif">
+              → HTTPS request
+            </text>
+            <text x="62" y="29" textAnchor="middle" fill="#FF9900" fontSize="9" fontWeight="700" fontFamily="ui-monospace, monospace">
+              GET /
+            </text>
+          </g>
+        </g>
+      )}
+
+      {/* Return Cool-White Pulse: Page files / 200 OK */}
+      {isReturn && (
+        <g transform={`translate(${returnPos[0]}, ${returnPos[1]})`}>
+          <circle cx="0" cy="0" r="14" fill="#F8FAFC" opacity="0.28" />
+          <polygon points="0,-10 10,0 0,10 -10,0" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+          <g transform="translate(-58, -52)">
+            <rect x="0" y="0" width="116" height="36" rx="6" fill="#11171E" stroke="#E2E8F0" strokeWidth="2" />
+            <text x="58" y="16" textAnchor="middle" fill="#FFFFFF" fontSize="10.5" fontWeight="700" fontFamily="system-ui, sans-serif">
+              ← Page files
+            </text>
+            <text x="58" y="29" textAnchor="middle" fill="#E2E8F0" fontSize="9" fontWeight="700" fontFamily="ui-monospace, monospace">
+              200 OK
+            </text>
+          </g>
+        </g>
+      )}
+    </svg>
+  );
+}
+
+const STILL_TIMES = [2.25, 5.75, 11.2];
+
+export function StaticQrStory({
+  mode,
+  currentTime,
+  activeChapterIndex,
+  onSelectChapter,
+}: StaticQrStoryProps) {
+  if (mode === 'animated') {
+    return (
+      <div className="w-full h-full bg-[#161D26]">
+        <SingleSceneSvg
+          t={currentTime}
+          ariaLabel="Illustrated walkthrough showing a phone scanning the RIT poster QR, requesting the homepage from Vercel, and drawing this recruitment page"
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-      {FRAMES.map((frame) => {
-        const isCurrent = activeStep === frame.step;
+      {DEMO_CHAPTERS.map((chapter, idx) => {
+        const isCurrent = activeChapterIndex === chapter.index;
         return (
           <div
-            key={frame.step}
-            onClick={onSelectStep ? () => onSelectStep(frame.step) : undefined}
-            className={`rounded-lg border p-5 bg-white transition-colors ${
+            key={chapter.id}
+            onClick={onSelectChapter ? () => onSelectChapter(chapter.index) : undefined}
+            className={`rounded-lg border p-4 sm:p-5 bg-white transition-colors ${
               isCurrent ? 'border-[#FF9900] ring-1 ring-[#FF9900]' : 'border-slate-200'
-            } ${onSelectStep ? 'cursor-pointer hover:border-slate-300' : ''}`}
+            } ${onSelectChapter ? 'cursor-pointer hover:border-slate-300' : ''}`}
           >
             <div className="flex items-center justify-between text-xs mb-3">
               <span
                 className="font-semibold text-[#161D26]"
                 style={{ fontFamily: 'var(--font-mono)' }}
               >
-                Step {frame.step + 1} · {frame.timeLabel}
+                {chapter.label} · {chapter.timeRange}
               </span>
               <span
                 className="text-slate-500"
@@ -55,110 +429,18 @@ export function StaticQrStory({ activeStep, onSelectStep }: StaticQrStoryProps) 
               </span>
             </div>
 
-            {/* Frame Visual */}
-            <div className="mb-4 rounded-md border border-slate-200 bg-slate-50 overflow-hidden">
-              {frame.step === 0 && (
-                <svg viewBox="0 0 300 175" className="w-full h-auto" role="img" aria-label="Poster QR scanned by phone">
-                  <rect x="0" y="0" width="300" height="175" fill="#F8FAFC" />
-                  {/* Plinth line */}
-                  <rect x="20" y="148" width="260" height="8" rx="2" fill="#E2E8F0" />
-                  {/* RIT Poster */}
-                  <rect x="38" y="24" width="84" height="124" rx="4" fill="#161D26" />
-                  <rect x="46" y="34" width="52" height="6" rx="1" fill="#FF9900" />
-                  <rect x="46" y="46" width="66" height="4" rx="1" fill="#CBD5E1" />
-                  {/* Non-scannable illustrative QR */}
-                  <rect x="52" y="64" width="56" height="56" rx="3" fill="#FFFFFF" />
-                  <rect x="57" y="69" width="14" height="14" fill="none" stroke="#161D26" strokeWidth="2.5" />
-                  <rect x="89" y="69" width="14" height="14" fill="none" stroke="#161D26" strokeWidth="2.5" />
-                  <rect x="57" y="101" width="14" height="14" fill="none" stroke="#161D26" strokeWidth="2.5" />
-                  <rect x="76" y="86" width="8" height="8" fill="#161D26" />
-                  <rect x="88" y="96" width="10" height="10" fill="#161D26" />
-                  {/* Scan brackets */}
-                  <path d="M 48 70 L 48 60 L 58 60 M 102 60 L 112 60 L 112 70 M 48 114 L 48 124 L 58 124 M 102 124 L 112 124 L 112 114" fill="none" stroke="#FF9900" strokeWidth="2.5" />
-
-                  {/* URL Ticket arc */}
-                  <path d="M 105 74 Q 150 30 198 48" fill="none" stroke="#FF9900" strokeWidth="2" strokeDasharray="4 3" />
-                  <rect x="132" y="26" width="78" height="18" rx="3" fill="#FFFFFF" stroke="#FF9900" strokeWidth="1.5" />
-                  <text x="140" y="38" fill="#161D26" fontSize="8.5" fontFamily="monospace">
-                    rit-club.app/
-                  </text>
-
-                  {/* Phone */}
-                  <rect x="196" y="34" width="66" height="114" rx="8" fill="#161D26" />
-                  <rect x="202" y="42" width="54" height="98" rx="4" fill="#FFFFFF" />
-                  <rect x="206" y="48" width="46" height="10" rx="2" fill="#FFF7ED" stroke="#FF9900" strokeWidth="1" />
-                </svg>
-              )}
-
-              {frame.step === 1 && (
-                <svg viewBox="0 0 300 175" className="w-full h-auto" role="img" aria-label="Browser sends request packet to generic Cloud host">
-                  <rect x="0" y="0" width="300" height="175" fill="#F8FAFC" />
-                  <rect x="20" y="148" width="260" height="8" rx="2" fill="#E2E8F0" />
-                  {/* Phone */}
-                  <rect x="38" y="34" width="66" height="114" rx="8" fill="#161D26" />
-                  <rect x="44" y="42" width="54" height="98" rx="4" fill="#FFFFFF" />
-                  <rect x="48" y="48" width="46" height="9" rx="2" fill="#E2E8F0" />
-                  <text x="51" y="55" fill="#161D26" fontSize="6.5" fontFamily="monospace">
-                    GET /
-                  </text>
-
-                  {/* Request packet */}
-                  <path d="M 108 82 Q 155 46 202 82" fill="none" stroke="#CBD5E1" strokeWidth="2" strokeDasharray="4 3" />
-                  <rect x="146" y="53" width="16" height="12" rx="2" fill="#FF9900" />
-                  <polygon points="186,67 195,77 183,79" fill="#FF9900" />
-
-                  {/* Generic Cloud Host */}
-                  <rect x="204" y="64" width="62" height="84" rx="5" fill="#161D26" />
-                  <rect x="214" y="76" width="42" height="7" rx="1" fill="#334155" />
-                  <rect x="214" y="88" width="42" height="7" rx="1" fill="#334155" />
-                  <circle cx="249" cy="106" r="3.5" fill="#FF9900" />
-                  <text x="235" y="138" textAnchor="middle" fill="#FFFFFF" fontSize="8" fontFamily="monospace">
-                    Cloud host
-                  </text>
-                </svg>
-              )}
-
-              {frame.step === 2 && (
-                <svg viewBox="0 0 300 175" className="w-full h-auto" role="img" aria-label="Three page layers assemble into the recruitment page on the phone">
-                  <rect x="0" y="0" width="300" height="175" fill="#F8FAFC" />
-                  <rect x="20" y="148" width="260" height="8" rx="2" fill="#E2E8F0" />
-                  {/* Cloud Host on right */}
-                  <rect x="218" y="78" width="48" height="70" rx="4" fill="#161D26" opacity="0.85" />
-                  <text x="242" y="138" textAnchor="middle" fill="#FFFFFF" fontSize="7" fontFamily="monospace">
-                    Cloud host
-                  </text>
-                  <path d="M 216 92 Q 175 68 134 86" fill="none" stroke="#FF9900" strokeWidth="2" />
-
-                  {/* Phone with miniature of this exact page */}
-                  <rect x="52" y="22" width="84" height="126" rx="9" fill="#161D26" />
-                  <rect x="58" y="30" width="72" height="110" rx="4" fill="#FFFFFF" />
-                  {/* Layer 1: Header */}
-                  <rect x="62" y="35" width="64" height="10" rx="1.5" fill="#F1F5F9" />
-                  <rect x="65" y="38" width="28" height="4" rx="1" fill="#161D26" />
-                  <rect x="108" y="37" width="15" height="6" rx="1.5" fill="#FF9900" />
-                  {/* Layer 2: Headline */}
-                  <text x="64" y="61" fill="#161D26" fontSize="7.5" fontWeight="700" fontFamily="system-ui, sans-serif">
-                    Build with AWS
-                  </text>
-                  <text x="64" y="71" fill="#161D26" fontSize="7.5" fontWeight="700" fontFamily="system-ui, sans-serif">
-                    at {siteConfig.institutionShort}.
-                  </text>
-                  <rect x="64" y="77" width="54" height="4" rx="1" fill="#94A3B8" />
-                  <rect x="64" y="84" width="44" height="4" rx="1" fill="#CBD5E1" />
-                  {/* Layer 3: Register CTA */}
-                  <rect x="64" y="96" width="42" height="14" rx="2.5" fill="#FF9900" />
-                  <text x="85" y="105.5" textAnchor="middle" fill="#161D26" fontSize="6.5" fontWeight="700" fontFamily="system-ui, sans-serif">
-                    Register
-                  </text>
-                </svg>
-              )}
+            <div className="mb-4 rounded-md border border-slate-800 bg-[#161D26] overflow-hidden aspect-[16/9]">
+              <SingleSceneSvg
+                t={STILL_TIMES[idx]}
+                ariaLabel={`${chapter.label}: ${chapter.caption}`}
+              />
             </div>
 
             <h3 className="text-base font-bold text-[#161D26] mb-1">
-              {frame.caption}
+              {chapter.caption}
             </h3>
             <p className="text-sm text-slate-600 leading-relaxed">
-              {frame.detail}
+              {chapter.stillDescription}
             </p>
           </div>
         );
