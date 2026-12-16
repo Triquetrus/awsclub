@@ -20,14 +20,14 @@ export interface QrWalkthroughSceneProps {
 interface BrandImages {
   awsWhite: HTMLImageElement | null;
   awsDark: HTMLImageElement | null;
-  clubNavy: HTMLImageElement | null;
+  ritLogo: HTMLImageElement | null;
 }
 
 let cachedBrandPromise: Promise<BrandImages> | null = null;
 let cachedBrandImages: BrandImages = {
   awsWhite: null,
   awsDark: null,
-  clubNavy: null,
+  ritLogo: null,
 };
 
 function loadSingleImage(src: string): Promise<HTMLImageElement | null> {
@@ -55,11 +55,11 @@ function loadSingleImage(src: string): Promise<HTMLImageElement | null> {
 function preloadBrandImagesOnce(): Promise<BrandImages> {
   if (!cachedBrandPromise) {
     cachedBrandPromise = Promise.all([
-      loadSingleImage('/assets/aistudio/aws-white_69ca3422.png'),
-      loadSingleImage('/assets/aistudio/aws_94d3bee1.png'),
-      loadSingleImage('/assets/aistudio/club-navy_bf278215.png'),
-    ]).then(([awsWhite, awsDark, clubNavy]) => {
-      cachedBrandImages = { awsWhite, awsDark, clubNavy };
+      loadSingleImage('/assets/web/aws-white.png'),
+      loadSingleImage('/assets/web/aws-dark.png'),
+      loadSingleImage('/assets/web/rit-logo.png'),
+    ]).then(([awsWhite, awsDark, ritLogo]) => {
+      cachedBrandImages = { awsWhite, awsDark, ritLogo };
       return cachedBrandImages;
     });
   }
@@ -373,13 +373,13 @@ function paintPhoneScreenCanvas(
     return;
   }
 
-  // Sequential reveal of the RIT homepage layout (8.85s -> 10.35s, then steady hold 10.35 -> 12.0s)
+  // Sequential reveal of the updated RIT homepage layout (8.85s -> 10.35s, then steady hold 10.35 -> 12.0s)
   const headerAlpha = easeOutCubic(THREE.MathUtils.clamp((t - 8.85) / 0.35, 0, 1));
-  const artworkAlpha = easeOutCubic(THREE.MathUtils.clamp((t - 9.2) / 0.38, 0, 1));
-  const headlineAlpha = easeOutCubic(THREE.MathUtils.clamp((t - 9.55) / 0.38, 0, 1));
-  const ctaAlpha = easeOutCubic(THREE.MathUtils.clamp((t - 9.9) / 0.35, 0, 1));
+  const headlineAlpha = easeOutCubic(THREE.MathUtils.clamp((t - 9.18) / 0.38, 0, 1));
+  const cardsAlpha = easeOutCubic(THREE.MathUtils.clamp((t - 9.52) / 0.38, 0, 1));
+  const ctaAlpha = easeOutCubic(THREE.MathUtils.clamp((t - 9.88) / 0.35, 0, 1));
 
-  // 1. Header
+  // 1. Sticky Header (RIT | AWS Student Builder Group + Register)
   if (headerAlpha > 0) {
     ctx.save();
     ctx.globalAlpha = headerAlpha;
@@ -388,91 +388,104 @@ function paintPhoneScreenCanvas(
     ctx.fillStyle = '#E2E8F0';
     ctx.fillRect(0, 174, w, 2);
 
-    if (brand.awsDark && brand.awsDark.complete && brand.awsDark.naturalWidth > 0) {
-      const lh = 22;
-      const lw = (brand.awsDark.naturalWidth / brand.awsDark.naturalHeight) * lh;
-      ctx.drawImage(brand.awsDark, 24, 127, lw, lh);
+    let brandX = 16;
+    if (brand.ritLogo && brand.ritLogo.complete && brand.ritLogo.naturalWidth > 0) {
+      const rh = 19;
+      const rw = (brand.ritLogo.naturalWidth / brand.ritLogo.naturalHeight) * rh;
+      ctx.drawImage(brand.ritLogo, brandX, 128, rw, rh);
+      brandX += rw + 7;
     } else {
+      roundRectPath(ctx, brandX, 127, 36, 20, 3);
+      ctx.fillStyle = '#FACC15';
+      ctx.fill();
       ctx.fillStyle = '#161D26';
-      ctx.font = 'bold 20px system-ui, sans-serif';
-      ctx.fillText('aws', 24, 144);
+      ctx.font = 'bold 12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('rit', brandX + 18, 141);
+      ctx.textAlign = 'left';
+      brandX += 43;
+    }
+
+    ctx.fillStyle = '#CBD5E1';
+    ctx.fillRect(brandX, 127, 2, 20);
+    brandX += 8;
+
+    if (brand.awsDark && brand.awsDark.complete && brand.awsDark.naturalWidth > 0) {
+      const lh = 17;
+      const lw = (brand.awsDark.naturalWidth / brand.awsDark.naturalHeight) * lh;
+      ctx.drawImage(brand.awsDark, brandX, 129, lw, lh);
+      brandX += lw + 6;
     }
 
     ctx.fillStyle = '#161D26';
-    ctx.font = 'bold 17px system-ui, -apple-system, sans-serif';
-    ctx.fillText('Student Builder Group', 72, 143);
+    ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Student Builder Group', brandX, 142);
 
-    roundRectPath(ctx, w - 122, 117, 98, 40, 6);
+    roundRectPath(ctx, w - 104, 118, 88, 38, 6);
     ctx.fillStyle = '#FF9900';
     ctx.fill();
     ctx.fillStyle = '#161D26';
-    ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
+    ctx.font = 'bold 15px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Register', w - 73, 143);
+    ctx.fillText('Register', w - 60, 142);
     ctx.textAlign = 'left';
     ctx.restore();
   }
 
-  // 2. Hero artwork panel
-  if (artworkAlpha > 0) {
-    ctx.save();
-    ctx.globalAlpha = artworkAlpha;
-    const cardY = 200 + (1 - artworkAlpha) * 14;
-
-    ctx.fillStyle = '#475569';
-    ctx.font = '600 15px system-ui, -apple-system, sans-serif';
-    ctx.fillText('Student-led at RIT · Student recruitment', 24, cardY + 14);
-
-    roundRectPath(ctx, 24, cardY + 32, w - 48, 162, 10);
-    ctx.fillStyle = '#161D26';
-    ctx.fill();
-
-    if (brand.clubNavy && brand.clubNavy.complete && brand.clubNavy.naturalWidth > 0) {
-      const imgW = w - 80;
-      const imgH = (imgW / brand.clubNavy.naturalWidth) * brand.clubNavy.naturalHeight;
-      ctx.drawImage(brand.clubNavy, 40, cardY + 46, imgW, imgH);
-    } else {
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 22px system-ui, sans-serif';
-      ctx.fillText('AWS Student Builder Group', 44, cardY + 104);
-    }
-
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 2;
-    roundRectPath(ctx, 42, cardY + 144, 128, 34, 6);
-    ctx.stroke();
-    ctx.fillStyle = '#CBD5E1';
-    ctx.font = '600 13px system-ui, sans-serif';
-    ctx.fillText('RIT students', 54, cardY + 166);
-
-    ctx.strokeStyle = '#FF9900';
-    ctx.beginPath();
-    ctx.moveTo(174, cardY + 161);
-    ctx.lineTo(212, cardY + 161);
-    ctx.stroke();
-
-    roundRectPath(ctx, 216, cardY + 144, 146, 34, 6);
-    ctx.strokeStyle = '#FF9900';
-    ctx.stroke();
-    ctx.fillStyle = '#FF9900';
-    ctx.fillText('Workshops', 232, cardY + 166);
-    ctx.restore();
-  }
-
-  // 3. Headline
+  // 2. Eyebrow, Headline & Welcome Line
   if (headlineAlpha > 0) {
     ctx.save();
     ctx.globalAlpha = headlineAlpha;
-    const textY = 446 + (1 - headlineAlpha) * 14;
+    const topY = 216 + (1 - headlineAlpha) * 14;
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '600 16px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Student-led at RIT · Student recruitment', 24, topY);
+
     ctx.fillStyle = '#161D26';
     ctx.font = 'bold 46px system-ui, -apple-system, sans-serif';
-    ctx.fillText('Build with AWS', 24, textY);
-    ctx.fillText('at RIT.', 24, textY + 52);
+    ctx.fillText('Build with AWS', 24, topY + 56);
+    ctx.fillText('at RIT.', 24, topY + 106);
 
     ctx.fillStyle = '#334155';
     ctx.font = '21px system-ui, -apple-system, sans-serif';
-    ctx.fillText('Learn cloud by building with', 24, textY + 98);
-    ctx.fillText('other students. Beginners welcome.', 24, textY + 126);
+    ctx.fillText('Learn cloud by building with other', 24, topY + 148);
+    ctx.fillText('students. Beginners welcome.', 24, topY + 176);
+    ctx.restore();
+  }
+
+  // 3. "What we're here to do" compact cards
+  if (cardsAlpha > 0) {
+    ctx.save();
+    ctx.globalAlpha = cardsAlpha;
+    const baseY = 432 + (1 - cardsAlpha) * 12;
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '600 17px system-ui, -apple-system, sans-serif';
+    ctx.fillText('What we’re here to do', 24, baseY);
+
+    const miniCards = [
+      { title: 'Get hands-on', desc: 'Learn cloud fundamentals in guided labs.' },
+      { title: 'Solve real problems', desc: 'Turn campus problems into prototypes.' },
+      { title: 'Build with a team', desc: 'Collaborate with peers across depts.' },
+    ];
+    miniCards.forEach((c, idx) => {
+      const cy = baseY + 18 + idx * 82;
+      roundRectPath(ctx, 24, cy, w - 48, 70, 10);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fill();
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#161D26';
+      ctx.font = 'bold 20px system-ui, -apple-system, sans-serif';
+      ctx.fillText(c.title, 42, cy + 29);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '17px system-ui, -apple-system, sans-serif';
+      ctx.fillText(c.desc, 42, cy + 54);
+    });
     ctx.restore();
   }
 
@@ -480,7 +493,7 @@ function paintPhoneScreenCanvas(
   if (ctaAlpha > 0) {
     ctx.save();
     ctx.globalAlpha = ctaAlpha;
-    const btnY = 618 + (1 - ctaAlpha) * 14;
+    const btnY = 720 + (1 - ctaAlpha) * 14;
     roundRectPath(ctx, 24, btnY, 224, 60, 8);
     ctx.fillStyle = '#FF9900';
     ctx.fill();
@@ -618,6 +631,8 @@ export default function QrWalkthroughScene({
 }: QrWalkthroughSceneProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const timeRef = useRef(currentTime);
+  const latestCurrentTimeRef = useRef(currentTime);
+  latestCurrentTimeRef.current = currentTime;
   const isPlayingRef = useRef(isPlaying);
   const seekVersionRef = useRef(seekVersion);
   const lastAppliedSeekRef = useRef(seekVersion);
@@ -643,7 +658,7 @@ export default function QrWalkthroughScene({
   }, [currentTime, isPlaying]);
 
   useEffect(() => {
-    timeRef.current = currentTime;
+    timeRef.current = latestCurrentTimeRef.current;
     seekVersionRef.current = seekVersion;
   }, [seekVersion]);
 
@@ -693,6 +708,7 @@ export default function QrWalkthroughScene({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.06;
+    renderer.setClearColor(0x161d26, 1);
     const maxDpr = isSoftwareGl ? 1 : initialW < 640 ? 1.5 : 2;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(initialW, initialH);
@@ -857,7 +873,7 @@ export default function QrWalkthroughScene({
       }),
     );
     const posterFace = new THREE.Mesh(track(new THREE.PlaneGeometry(1.42, 1.96)), posterFaceMat);
-    posterFace.position.set(0, 1.12, 0.058);
+    posterFace.position.set(0, 1.12, 0.042);
     posterFace.renderOrder = 3;
 
     posterGroup.add(posterFoot, posterBackFrame, posterFace);
@@ -913,7 +929,7 @@ export default function QrWalkthroughScene({
       }),
     );
     const phoneScreen = new THREE.Mesh(track(new THREE.PlaneGeometry(0.77, 1.48)), phoneScreenMat);
-    phoneScreen.position.set(0, 0.85, 0.056);
+    phoneScreen.position.set(0, 0.85, 0.040);
     phoneScreen.renderOrder = 3;
 
     phonePivot.add(phoneBody, phoneBezel, cameraBump, lens1, lens2, phoneScreen);
@@ -972,11 +988,11 @@ export default function QrWalkthroughScene({
       }),
     );
     const hostSign = new THREE.Mesh(track(new THREE.PlaneGeometry(0.98, 0.38)), hostSignMat);
-    hostSign.position.set(0, 0.52, 0.378);
+    hostSign.position.set(0, 0.52, 0.362);
     hostSign.renderOrder = 3;
 
     const hostLed = new THREE.Mesh(track(new THREE.SphereGeometry(0.075, 20, 16)), hostLedMat);
-    hostLed.position.set(0, 1.12, 0.38);
+    hostLed.position.set(0, 1.12, 0.366);
     hostLed.renderOrder = 4;
 
     const filesCardTex = track(
@@ -1145,13 +1161,13 @@ export default function QrWalkthroughScene({
         frameShot(
           _poseB,
           _targetB,
-          [1.68, 1.05, 0.16],
+          [1.64, 1.05, 0.16],
           [-0.04, 0.15, 0.988],
-          3.82,
-          2.32,
+          3.96,
+          2.36,
           aspect,
           fovDeg,
-          1.24,
+          1.28,
         );
         outPos.lerpVectors(_poseA, _poseB, p);
         outTarget.lerpVectors(_targetA, _targetB, p);
@@ -1161,13 +1177,13 @@ export default function QrWalkthroughScene({
         frameShot(
           _poseA,
           _targetA,
-          [1.68, 1.05, 0.16],
+          [1.64, 1.05, 0.16],
           [-0.04, 0.15, 0.988],
-          3.82,
-          2.32,
+          3.96,
+          2.36,
           aspect,
           fovDeg,
-          1.24,
+          1.28,
         );
         frameShot(
           _poseB,
@@ -1244,9 +1260,9 @@ export default function QrWalkthroughScene({
 
         reqBadge.sprite.visible = true;
         reqBadge.sprite.position.copy(outboundGroup.position);
-        reqBadge.sprite.position.x = Math.min(outboundGroup.position.x, 1.72);
-        reqBadge.sprite.position.y += isNarrow ? 0.44 : 0.38;
-        const badgeW = isNarrow ? 1.68 : 1.38;
+        reqBadge.sprite.position.x = THREE.MathUtils.clamp(outboundGroup.position.x, 0.85, 1.72);
+        reqBadge.sprite.position.y += isNarrow ? 0.36 : 0.34;
+        const badgeW = isNarrow ? 1.54 : 1.38;
         reqBadge.sprite.scale.set(badgeW, badgeW * (144 / 512), 1);
       } else {
         outboundGroup.visible = false;
@@ -1281,9 +1297,9 @@ export default function QrWalkthroughScene({
 
         resBadge.sprite.visible = true;
         resBadge.sprite.position.copy(returnGroup.position);
-        resBadge.sprite.position.x = Math.min(returnGroup.position.x, 1.56);
-        resBadge.sprite.position.y += isNarrow ? 0.44 : 0.38;
-        const badgeW = isNarrow ? 1.62 : 1.32;
+        resBadge.sprite.position.x = THREE.MathUtils.clamp(returnGroup.position.x, 0.85, 1.58);
+        resBadge.sprite.position.y += isNarrow ? 0.36 : 0.34;
+        const badgeW = isNarrow ? 1.50 : 1.32;
         resBadge.sprite.scale.set(badgeW, badgeW * (144 / 512), 1);
       } else {
         returnGroup.visible = false;
@@ -1412,11 +1428,11 @@ export default function QrWalkthroughScene({
       if (disposed) return;
       brandImages.awsWhite = loaded.awsWhite;
       brandImages.awsDark = loaded.awsDark;
-      brandImages.clubNavy = loaded.clubNavy;
+      brandImages.ritLogo = loaded.ritLogo;
       paintPosterCanvas(posterCtx, posterCanvas.width, posterCanvas.height, brandImages.awsWhite);
       posterTex.needsUpdate = true;
       lastRenderedPhoneKey = '';
-      if (!isPlayingRef.current) {
+      if (!isPlayingRef.current && isVisibleRef.current) {
         renderImmediate(true);
       }
     });
@@ -1427,11 +1443,18 @@ export default function QrWalkthroughScene({
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        isVisibleRef.current = entry ? entry.isIntersecting : true;
-        if (isVisibleRef.current && isPlayingRef.current) {
+        const visible = entry ? entry.isIntersecting : true;
+        isVisibleRef.current = visible;
+        if (!visible) {
+          cancelScheduledWork();
+          return;
+        }
+        if (isPlayingRef.current) {
           lastNow = performance.now();
           cancelScheduledWork();
           tick();
+        } else {
+          requestRender(true);
         }
       },
       { threshold: 0.08 },
@@ -1459,7 +1482,9 @@ export default function QrWalkthroughScene({
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      renderImmediate(true);
+      if (isVisibleRef.current) {
+        renderImmediate(true);
+      }
     };
 
     const resizeObserver =
@@ -1481,8 +1506,7 @@ export default function QrWalkthroughScene({
           renderImmediate(true);
         }
         tick();
-      } else {
-        renderImmediate(didSeek);
+      } else if (isVisibleRef.current) {
         requestRender(didSeek);
       }
     };

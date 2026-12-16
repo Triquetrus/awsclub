@@ -1,11 +1,11 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Pause, Play, RotateCcw } from 'lucide-react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Pause, Play, RotateCcw } from 'lucide-react';
 import {
   DEMO_CHAPTERS,
   DEMO_DURATION_SEC,
   getChapterIndexForTime,
 } from '../lib/posterQr';
-import { getRegisterLinkState } from '../lib/registerLink';
+import { useRevealOnScroll } from '../lib/useRevealOnScroll';
 import { StaticQrStory } from './StaticQrStory';
 
 const LazyQrWalkthroughScene = lazy(() => import('./QrWalkthroughScene'));
@@ -23,9 +23,12 @@ function probeWebglSupport(): boolean {
 }
 
 export function DemoSection() {
-  const register = getRegisterLinkState();
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const { ref: revealRef, revealClass } = useRevealOnScroll<HTMLDivElement>();
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
   const [webglUnavailable, setWebglUnavailable] = useState(false);
   const [shouldLoad3d, setShouldLoad3d] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -46,7 +49,7 @@ export function DemoSection() {
     }
   }, []);
 
-  // Load Three.js cleanly once near viewport or on user interaction
+  // Lazy-load Three.js only once the demo approaches the viewport or user interacts
   useEffect(() => {
     if (shouldLoad3d || prefersReducedMotion || webglUnavailable) return;
     const node = sectionRef.current;
@@ -64,7 +67,7 @@ export function DemoSection() {
           observer.disconnect();
         }
       },
-      { rootMargin: '500px 0px' },
+      { rootMargin: '180px 0px' },
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -142,9 +145,9 @@ export function DemoSection() {
     <section
       id="demo"
       ref={sectionRef}
-      className="w-full bg-slate-50 py-12 sm:py-16 border-b border-slate-200"
+      className="scroll-mt-20 w-full bg-slate-50 py-12 sm:py-16 border-b border-slate-200"
     >
-      <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
+      <div ref={revealRef} className={`mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 ${revealClass}`}>
         <div className="max-w-2xl mb-6 sm:mb-8">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mb-1.5">
             <p
@@ -167,7 +170,7 @@ export function DemoSection() {
             From QR code to web page
           </h2>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            This short demo follows a request from the moment you open a poster’s QR link to the moment the website appears on your phone.
+            This demo follows the request from the moment you open the poster’s QR link to the moment this site appears on your phone.
           </p>
         </div>
 
@@ -182,13 +185,11 @@ export function DemoSection() {
             <StaticQrStory
               mode="reduced-motion"
               currentTime={currentTime}
-              activeChapterIndex={activeChapterIndex}
-              onSelectChapter={handleSelectChapter}
             />
           </div>
         ) : (
-          <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
-            {/* Deterministic responsive height per breakpoint so aspect never distorts or clips */}
+          <div className="rounded-lg border border-slate-200 bg-white overflow-hidden shadow-[0_1px_3px_rgba(22,29,38,0.05)]">
+            {/* Matte navy stage matching renderer background (#161D26) so there is never a white flash */}
             <div className="w-full h-[330px] sm:h-[400px] md:h-[460px] lg:h-[520px] bg-[#161D26] relative">
               {webglUnavailable ? (
                 <StaticQrStory
@@ -238,7 +239,7 @@ export function DemoSection() {
                     <button
                       type="button"
                       onClick={handlePlay}
-                      className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-md bg-[#FF9900] hover:bg-[#E68A00] text-[#161D26] text-sm font-bold whitespace-nowrap transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-md bg-[#FF9900] hover:bg-[#E68A00] text-[#161D26] text-sm font-bold whitespace-nowrap btn-interactive"
                     >
                       <Play className="w-4 h-4" aria-hidden="true" />
                       <span>Play demo</span>
@@ -247,7 +248,7 @@ export function DemoSection() {
                     <button
                       type="button"
                       onClick={handlePause}
-                      className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-md bg-[#161D26] hover:bg-[#222D3A] text-white text-sm font-semibold whitespace-nowrap transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-md bg-[#161D26] hover:bg-[#222D3A] text-white text-sm font-semibold whitespace-nowrap btn-interactive"
                     >
                       <Pause className="w-4 h-4" aria-hidden="true" />
                       <span>Pause</span>
@@ -257,7 +258,7 @@ export function DemoSection() {
                   <button
                     type="button"
                     onClick={handleReplay}
-                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-[#161D26] text-sm font-semibold whitespace-nowrap transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-[#161D26] text-sm font-semibold whitespace-nowrap btn-interactive"
                   >
                     <RotateCcw className="w-4 h-4" aria-hidden="true" />
                     <span>Replay</span>
@@ -296,7 +297,7 @@ export function DemoSection() {
                         type="button"
                         onClick={() => handleSelectChapter(chapter.index)}
                         aria-pressed={active}
-                        className={`min-h-[40px] px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold border whitespace-nowrap transition-colors ${
+                        className={`min-h-[40px] px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold border whitespace-nowrap btn-interactive ${
                           active
                             ? 'bg-[#161D26] text-white border-[#161D26]'
                             : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
@@ -312,35 +313,9 @@ export function DemoSection() {
           </div>
         )}
 
-        {/* Compact recruitment connection block */}
-        <div className="mt-6 rounded-lg border border-slate-200 bg-white p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="max-w-2xl">
-            <h3 className="text-lg sm:text-xl font-bold tracking-tight text-[#161D26] mb-1.5">
-              Build things like this at RIT
-            </h3>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Explore cloud concepts like this through hands-on projects and workshops with other students. Start with how a page loads, then build and deploy one yourself. Beginners welcome.
-            </p>
-          </div>
-
-          <div className="shrink-0">
-            {register.isOpen && register.href ? (
-              <a
-                href={register.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-md bg-[#FF9900] hover:bg-[#E68A00] text-[#161D26] text-base font-bold whitespace-nowrap shrink-0 transition-colors"
-              >
-                <span>{register.label}</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-            ) : (
-              <span className="inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-md border border-slate-300 bg-slate-100 text-slate-600 text-base font-semibold whitespace-nowrap shrink-0">
-                {register.label}
-              </span>
-            )}
-          </div>
-        </div>
+        <p className="mt-5 text-sm sm:text-base text-slate-600 leading-relaxed">
+          Explore cloud concepts like this through hands-on projects and workshops at RIT.
+        </p>
       </div>
     </section>
   );

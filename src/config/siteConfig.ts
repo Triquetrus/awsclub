@@ -28,6 +28,18 @@ export interface SiteConfig {
     href: string;
   } | null;
   /**
+   * Approved local RIT college logo asset path. Keep null until supplied.
+   */
+  ritLogoSrc: string | null;
+  /**
+   * Official club social/contact channels. Keep null until official club values are provided.
+   * Never place personal student emails or response Sheet URLs here.
+   */
+  officialContacts: {
+    instagramUrl: string | null;
+    clubEmail: string | null;
+  };
+  /**
    * Confirmed stable production landing URL (e.g. custom RIT domain, Vercel URL, or Cloudflare Worker URL).
    * Keep null until deployed and verified; never place a preview URL here.
    */
@@ -48,6 +60,11 @@ export const siteConfig: SiteConfig = {
   registrationStatus: 'open',
   deadlineIst: null,
   verifiedContact: null,
+  ritLogoSrc: '/assets/web/rit-logo.png',
+  officialContacts: {
+    instagramUrl: null,
+    clubEmail: null,
+  },
   canonicalSiteUrl: 'https://awsclub-rit.vercel.app/',
   formResponderUrl: 'https://forms.gle/xs2fhzgeBJMfphLQ8',
 };

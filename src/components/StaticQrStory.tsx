@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   DEMO_CHAPTERS,
   DISPLAY_HOST,
@@ -8,8 +7,6 @@ import {
 export interface StaticQrStoryProps {
   mode: 'animated' | 'reduced-motion';
   currentTime: number;
-  activeChapterIndex?: number;
-  onSelectChapter?: (chapterIndex: number) => void;
 }
 
 function clamp01(val: number): number {
@@ -88,8 +85,8 @@ function SingleSceneSvg({
 
   const showPage = t >= 8.85;
   const headerAlpha = clamp01((t - 8.85) / 0.35);
-  const artworkAlpha = clamp01((t - 9.2) / 0.4);
-  const headlineAlpha = clamp01((t - 9.55) / 0.4);
+  const headlineAlpha = clamp01((t - 9.2) / 0.38);
+  const cardsAlpha = clamp01((t - 9.55) / 0.38);
   const ctaAlpha = clamp01((t - 9.9) / 0.38);
 
   return (
@@ -249,61 +246,66 @@ function SingleSceneSvg({
               </g>
             ) : (
               <g>
-                {/* 1. Header */}
+                {/* 1. Sticky header with RIT | AWS Student Builder Group + Register */}
                 <g opacity={headerAlpha}>
                   <rect x="8" y="38" width="130" height="24" fill="#FFFFFF" />
                   <line x1="8" y1="62" x2="138" y2="62" stroke="#E2E8F0" strokeWidth="1" />
-                  <text x="15" y="53" fill="#161D26" fontSize="7" fontWeight="700" fontFamily="system-ui, sans-serif">
-                    AWS Student Builder
+                  <rect x="13" y="44" width="16" height="10" rx="1.5" fill="#FACC15" />
+                  <text x="21" y="51.5" textAnchor="middle" fill="#161D26" fontSize="5" fontWeight="800" fontFamily="system-ui, sans-serif">
+                    rit
                   </text>
-                  <rect x="103" y="43" width="29" height="13" rx="3" fill="#FF9900" />
-                  <text x="117.5" y="52" textAnchor="middle" fill="#161D26" fontSize="6" fontWeight="700" fontFamily="system-ui, sans-serif">
+                  <line x1="32" y1="44" x2="32" y2="55" stroke="#CBD5E1" strokeWidth="1" />
+                  <text x="36" y="52.5" fill="#161D26" fontSize="6" fontWeight="700" fontFamily="system-ui, sans-serif">
+                    Student Builder Group
+                  </text>
+                  <rect x="105" y="43" width="28" height="13" rx="3" fill="#FF9900" />
+                  <text x="119" y="52" textAnchor="middle" fill="#161D26" fontSize="5.8" fontWeight="700" fontFamily="system-ui, sans-serif">
                     Register
                   </text>
                 </g>
 
-                {/* 2. Hero artwork */}
-                <g opacity={artworkAlpha}>
-                  <text x="15" y="75" fill="#475569" fontSize="5.5" fontWeight="600" fontFamily="system-ui, sans-serif">
+                {/* 2. Eyebrow & Headline */}
+                <g opacity={headlineAlpha}>
+                  <text x="15" y="75" fill="#475569" fontSize="5.2" fontWeight="600" fontFamily="system-ui, sans-serif">
                     Student-led at RIT · Student recruitment
                   </text>
-                  <rect x="15" y="81" width="116" height="44" rx="5" fill="#161D26" />
-                  <text x="73" y="102" textAnchor="middle" fill="#FFFFFF" fontSize="7.5" fontWeight="700" fontFamily="system-ui, sans-serif">
-                    AWS Student Builder Group
+                  <text x="15" y="94" fill="#161D26" fontSize="13.5" fontWeight="800" fontFamily="system-ui, sans-serif">
+                    Build with AWS
                   </text>
-                  <rect x="24" y="110" width="42" height="10" rx="2" fill="none" stroke="#334155" strokeWidth="1" />
-                  <text x="45" y="117" textAnchor="middle" fill="#CBD5E1" fontSize="5" fontFamily="system-ui, sans-serif">
-                    RIT students
+                  <text x="15" y="109" fill="#161D26" fontSize="13.5" fontWeight="800" fontFamily="system-ui, sans-serif">
+                    at RIT.
                   </text>
-                  <rect x="78" y="110" width="42" height="10" rx="2" fill="none" stroke="#FF9900" strokeWidth="1" />
-                  <text x="99" y="117" textAnchor="middle" fill="#FF9900" fontSize="5" fontFamily="system-ui, sans-serif">
-                    Workshops
+                  <text x="15" y="122" fill="#475569" fontSize="6.5" fontFamily="system-ui, sans-serif">
+                    Learn cloud by building with students.
                   </text>
                 </g>
 
-                {/* 3. Headline */}
-                <g opacity={headlineAlpha}>
-                  <text x="15" y="148" fill="#161D26" fontSize="13.5" fontWeight="800" fontFamily="system-ui, sans-serif">
-                    Build with AWS
+                {/* 3. What we're here to do (3 compact cards) */}
+                <g opacity={cardsAlpha}>
+                  <text x="15" y="137" fill="#64748B" fontSize="5.2" fontWeight="700" fontFamily="system-ui, sans-serif">
+                    What we’re here to do
                   </text>
-                  <text x="15" y="164" fill="#161D26" fontSize="13.5" fontWeight="800" fontFamily="system-ui, sans-serif">
-                    at RIT.
+                  <rect x="15" y="142" width="116" height="18" rx="3" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1" />
+                  <text x="20" y="153.5" fill="#161D26" fontSize="6" fontWeight="700" fontFamily="system-ui, sans-serif">
+                    Get hands-on · Guided labs
                   </text>
-                  <text x="15" y="179" fill="#475569" fontSize="6.8" fontFamily="system-ui, sans-serif">
-                    Learn cloud by building with
+                  <rect x="15" y="163" width="116" height="18" rx="3" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1" />
+                  <text x="20" y="174.5" fill="#161D26" fontSize="6" fontWeight="700" fontFamily="system-ui, sans-serif">
+                    Solve real problems · Prototypes
                   </text>
-                  <text x="15" y="189" fill="#475569" fontSize="6.8" fontFamily="system-ui, sans-serif">
-                    other students. Beginners welcome.
+                  <rect x="15" y="184" width="116" height="18" rx="3" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="1" />
+                  <text x="20" y="195.5" fill="#161D26" fontSize="6" fontWeight="700" fontFamily="system-ui, sans-serif">
+                    Build with a team · Peers
                   </text>
                 </g>
 
                 {/* 4. Orange Register button */}
                 <g opacity={ctaAlpha}>
-                  <rect x="15" y="202" width="76" height="22" rx="4" fill="#FF9900" />
-                  <text x="53" y="216" textAnchor="middle" fill="#161D26" fontSize="8" fontWeight="800" fontFamily="system-ui, sans-serif">
+                  <rect x="15" y="212" width="76" height="22" rx="4" fill="#FF9900" />
+                  <text x="53" y="226" textAnchor="middle" fill="#161D26" fontSize="8" fontWeight="800" fontFamily="system-ui, sans-serif">
                     Register →
                   </text>
-                  <text x="15" y="236" fill="#64748B" fontSize="5.5" fontFamily="system-ui, sans-serif">
+                  <text x="15" y="246" fill="#64748B" fontSize="5.5" fontFamily="system-ui, sans-serif">
                     Opens the official Google Form.
                   </text>
                 </g>
@@ -351,7 +353,7 @@ function SingleSceneSvg({
         <g transform={`translate(${outboundPos[0]}, ${outboundPos[1]})`}>
           <circle cx="0" cy="0" r="14" fill="#FF9900" opacity="0.28" />
           <circle cx="0" cy="0" r="8" fill="#FF9900" stroke="#FFFFFF" strokeWidth="1.5" />
-          <g transform="translate(-96, -54)">
+          <g transform="translate(-106, -68)">
             <rect x="0" y="0" width="124" height="36" rx="6" fill="#11171E" stroke="#FF9900" strokeWidth="2" />
             <text x="62" y="16" textAnchor="middle" fill="#FFFFFF" fontSize="10.5" fontWeight="700" fontFamily="system-ui, sans-serif">
               → HTTPS request
@@ -388,8 +390,6 @@ const STILL_TIMES = [2.25, 5.75, 11.2];
 export function StaticQrStory({
   mode,
   currentTime,
-  activeChapterIndex,
-  onSelectChapter,
 }: StaticQrStoryProps) {
   if (mode === 'animated') {
     return (
@@ -404,47 +404,41 @@ export function StaticQrStory({
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-      {DEMO_CHAPTERS.map((chapter, idx) => {
-        const isCurrent = activeChapterIndex === chapter.index;
-        return (
-          <div
-            key={chapter.id}
-            onClick={onSelectChapter ? () => onSelectChapter(chapter.index) : undefined}
-            className={`rounded-lg border p-4 sm:p-5 bg-white transition-colors ${
-              isCurrent ? 'border-[#FF9900] ring-1 ring-[#FF9900]' : 'border-slate-200'
-            } ${onSelectChapter ? 'cursor-pointer hover:border-slate-300' : ''}`}
-          >
-            <div className="flex items-center justify-between text-xs mb-3">
-              <span
-                className="font-semibold text-[#161D26]"
-                style={{ fontFamily: 'var(--font-mono)' }}
-              >
-                {chapter.label} · {chapter.timeRange}
-              </span>
-              <span
-                className="text-slate-500"
-                style={{ fontFamily: 'var(--font-mono)' }}
-              >
-                Illustration
-              </span>
-            </div>
-
-            <div className="mb-4 rounded-md border border-slate-800 bg-[#161D26] overflow-hidden aspect-[16/9]">
-              <SingleSceneSvg
-                t={STILL_TIMES[idx]}
-                ariaLabel={`${chapter.label}: ${chapter.caption}`}
-              />
-            </div>
-
-            <h3 className="text-base font-bold text-[#161D26] mb-1">
-              {chapter.caption}
-            </h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              {chapter.stillDescription}
-            </p>
+      {DEMO_CHAPTERS.map((chapter, idx) => (
+        <article
+          key={chapter.id}
+          className="rounded-lg border border-slate-200 p-4 sm:p-5 bg-white shadow-[0_1px_2px_rgba(22,29,38,0.03)]"
+        >
+          <div className="flex items-center justify-between text-xs mb-3">
+            <span
+              className="font-semibold text-[#161D26]"
+              style={{ fontFamily: 'var(--font-mono)' }}
+            >
+              {chapter.label} · {chapter.timeRange}
+            </span>
+            <span
+              className="text-slate-500"
+              style={{ fontFamily: 'var(--font-mono)' }}
+            >
+              Illustration
+            </span>
           </div>
-        );
-      })}
+
+          <div className="mb-4 rounded-md border border-slate-800 bg-[#161D26] overflow-hidden aspect-[16/9]">
+            <SingleSceneSvg
+              t={STILL_TIMES[idx]}
+              ariaLabel={`${chapter.label}: ${chapter.caption}`}
+            />
+          </div>
+
+          <h3 className="text-base font-bold text-[#161D26] mb-1">
+            {chapter.caption}
+          </h3>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            {chapter.stillDescription}
+          </p>
+        </article>
+      ))}
     </div>
   );
 }

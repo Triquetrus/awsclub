@@ -1,4 +1,5 @@
 import React from 'react';
+import { useRevealOnScroll } from '../lib/useRevealOnScroll';
 
 interface ExampleItem {
   number: string;
@@ -85,16 +86,23 @@ const EXAMPLES: ExampleItem[] = [
 ];
 
 export function WhatYouCouldBuild() {
+  const { ref, revealClass } = useRevealOnScroll<HTMLDivElement>();
+
   return (
-    <section id="about" className="w-full bg-white py-12 sm:py-16 border-b border-slate-200">
-      <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
+    <section
+      id="about"
+      className="scroll-mt-20 w-full bg-white py-12 sm:py-16 border-b border-slate-200"
+    >
+      <div ref={ref} className={`mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 ${revealClass}`}>
         <div className="flex items-start gap-4 max-w-2xl mb-8 sm:mb-10">
           <img
-            src="/assets/aistudio/builder-blue_9f93d452.png"
+            src="/assets/web/builder-blue.png"
             alt=""
             aria-hidden="true"
-            width={48}
-            height={48}
+            width={192}
+            height={192}
+            loading="lazy"
+            referrerPolicy="no-referrer"
             className="w-11 h-11 sm:w-12 sm:h-12 object-contain shrink-0 mt-0.5"
           />
           <div>
@@ -111,7 +119,7 @@ export function WhatYouCouldBuild() {
           {EXAMPLES.map((item) => (
             <article
               key={item.number}
-              className="flex flex-col rounded-lg border border-slate-200 bg-white p-5 sm:p-6"
+              className="flex flex-col rounded-lg border border-slate-200 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(22,29,38,0.03)]"
             >
               <div className="mb-5">{item.illustration}</div>
               <h3 className="text-lg font-bold text-[#161D26] mb-2">

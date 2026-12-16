@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
 import { getRegisterLinkState } from '../lib/registerLink';
+import { useRevealOnScroll } from '../lib/useRevealOnScroll';
 
 const FAQS = [
   {
@@ -17,17 +18,49 @@ const FAQS = [
   },
   {
     q: 'What happens after I submit the form?',
-    a: 'The student recruitment team at RIT reviews submissions and emails applicants with next steps.',
+    a: 'The student recruitment team reviews applications and emails applicants about the next steps.',
+  },
+  {
+    q: 'How are roles and responsibilities assigned?',
+    a: 'Roles and responsibilities are assigned based on the interview and each student’s individual contribution.',
   },
 ];
 
+function parseInstagramContact(url: string | null): { href: string; handle: string } | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url.trim());
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    const segment = parsed.pathname.replace(/^\/+|\/+$/g, '').split('/')[0];
+    if (!segment) return null;
+    const handle = segment.startsWith('@') ? segment : `@${segment}`;
+    return { href: parsed.toString(), handle };
+  } catch {
+    return null;
+  }
+}
+
+function parseClubEmail(email: string | null): { href: string; address: string } | null {
+  if (!email) return null;
+  const trimmed = email.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return null;
+  return { href: `mailto:${trimmed}`, address: trimmed };
+}
+
 export function FaqAndClosing() {
   const register = getRegisterLinkState();
+  const { ref: faqRevealRef, revealClass: faqRevealClass } = useRevealOnScroll<HTMLDivElement>();
+  const instagramContact = parseInstagramContact(siteConfig.officialContacts.instagramUrl);
+  const emailContact = parseClubEmail(siteConfig.officialContacts.clubEmail);
+  const hasOfficialContacts = Boolean(instagramContact || emailContact);
 
   return (
     <>
-      <section id="faq" className="w-full bg-white py-12 sm:py-16 border-b border-slate-200">
-        <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
+      <section
+        id="faq"
+        className="scroll-mt-20 w-full bg-white py-12 sm:py-16 border-b border-slate-200"
+      >
+        <div ref={faqRevealRef} className={`mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 ${faqRevealClass}`}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
             <div className="lg:col-span-4 space-y-5">
               <div>
@@ -35,17 +68,19 @@ export function FaqAndClosing() {
                   Frequently asked questions
                 </h2>
                 <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Straight answers about joining the student-led group at RIT.
+                  Straight answers about joining the group at RIT.
                 </p>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-white p-4">
+              <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(22,29,38,0.03)]">
                 <img
-                  src="/assets/aistudio/teams_20ded412.png"
+                  src="/assets/web/teams.png"
                   alt=""
                   aria-hidden="true"
-                  width={688}
-                  height={387}
+                  width={960}
+                  height={540}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
                   className="w-full h-auto block object-contain"
                 />
               </div>
@@ -83,12 +118,12 @@ export function FaqAndClosing() {
         </div>
       </section>
 
-      {/* Closing CTA */}
+      {/* Final Register call-to-action above the footer */}
       <section className="w-full bg-[#161D26] py-12 sm:py-16 text-white">
         <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
           <div className="max-w-xl">
             <p className="text-xs sm:text-sm font-medium text-slate-300 mb-2">
-              Student-led at {siteConfig.institutionShort}
+              {siteConfig.recruitmentRound}
               <span aria-hidden="true" className="mx-2 text-slate-500">·</span>
               Registration opens Google Forms
             </p>
@@ -103,7 +138,7 @@ export function FaqAndClosing() {
                 href={register.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-md bg-[#FF9900] hover:bg-[#E68A00] text-[#161D26] text-base font-bold whitespace-nowrap shrink-0 transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-md bg-[#FF9900] hover:bg-[#E68A00] text-[#161D26] text-base font-bold whitespace-nowrap shrink-0 btn-interactive"
               >
                 <span>{register.label}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -117,45 +152,110 @@ export function FaqAndClosing() {
         </div>
       </section>
 
-      <footer className="w-full bg-[#11171E] text-slate-300 py-8 border-t border-white/10">
-        <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <img
-              src="/assets/aistudio/aws-white_69ca3422.png"
-              alt="AWS"
-              width={30}
-              height={18}
-              className="h-[18px] w-auto object-contain shrink-0 translate-y-[1px]"
-            />
-            <span className="font-semibold text-white">Student Builder Group</span>
-            <span aria-hidden="true" className="text-slate-500">·</span>
-            <span>Student-led at {siteConfig.institutionFull} ({siteConfig.institutionShort})</span>
-          </div>
+      {/* Compact solid-navy footer with 3 groups: Club identity, Explore, Contact */}
+      <footer className="w-full bg-[#11171E] text-slate-300 py-8 sm:py-10 border-t border-white/10">
+        <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 text-xs sm:text-sm">
+            {/* Group 1: Club identity */}
+            <div className={`${hasOfficialContacts ? 'md:col-span-6' : 'md:col-span-8'} space-y-2.5`}>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {siteConfig.ritLogoSrc ? (
+                  <>
+                    <img
+                      src={siteConfig.ritLogoSrc}
+                      alt={siteConfig.institutionFull}
+                      width={240}
+                      height={93}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="h-[18px] w-auto object-contain rounded-[2px] shrink-0"
+                    />
+                    <span aria-hidden="true" className="h-4 w-px bg-white/20 shrink-0" />
+                  </>
+                ) : null}
+                <img
+                  src="/assets/web/aws-white.png"
+                  alt="AWS"
+                  width={180}
+                  height={108}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="h-[17px] w-auto object-contain shrink-0 translate-y-[1px]"
+                />
+                <span className="font-semibold text-white">
+                  {siteConfig.clubName}
+                </span>
+              </div>
+              <p className="text-slate-400">
+                {siteConfig.institutionFull}
+              </p>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <a href="#about" className="inline-flex items-center min-h-[44px] hover:text-white transition-colors">
-              About
-            </a>
-            <a href="#demo" className="inline-flex items-center min-h-[44px] hover:text-white transition-colors">
-              Cloud Demo
-            </a>
-            <a href="#faq" className="inline-flex items-center min-h-[44px] hover:text-white transition-colors">
-              FAQ
-            </a>
-            {register.isOpen && register.href ? (
-              <a
-                href={register.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center min-h-[44px] font-semibold text-[#FF9900] hover:underline underline-offset-4"
-              >
-                {register.label}
-              </a>
-            ) : (
-              <span className="inline-flex items-center min-h-[44px] font-semibold text-slate-400">
-                {register.label}
-              </span>
-            )}
+            {/* Group 2: Explore */}
+            <div className={`${hasOfficialContacts ? 'md:col-span-3' : 'md:col-span-4'} space-y-2`}>
+              <h3 className="text-xs font-semibold text-slate-400">
+                Explore
+              </h3>
+              <ul className="flex flex-wrap md:flex-col gap-x-5 gap-y-1">
+                <li>
+                  <a
+                    href="#about"
+                    className="inline-flex items-center min-h-[36px] text-slate-200 hover:text-white transition-colors"
+                  >
+                    About
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#demo"
+                    className="inline-flex items-center min-h-[36px] text-slate-200 hover:text-white transition-colors"
+                  >
+                    Cloud Demo
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#faq"
+                    className="inline-flex items-center min-h-[36px] text-slate-200 hover:text-white transition-colors"
+                  >
+                    FAQ
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Group 3: Contact (shown only when official values are configured) */}
+            {hasOfficialContacts ? (
+              <div className="md:col-span-3 space-y-2">
+                <h3 className="text-xs font-semibold text-slate-400">
+                  Contact
+                </h3>
+                <ul className="space-y-1">
+                  {instagramContact ? (
+                    <li>
+                      <a
+                        href={instagramContact.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center min-h-[36px] text-slate-200 hover:text-white underline decoration-[#FF9900]/70 underline-offset-4 transition-colors"
+                      >
+                        Instagram: {instagramContact.handle}
+                      </a>
+                    </li>
+                  ) : null}
+                  {emailContact ? (
+                    <li>
+                      <a
+                        href={emailContact.href}
+                        className="inline-flex items-center min-h-[36px] text-slate-200 hover:text-white underline decoration-[#FF9900]/70 underline-offset-4 transition-colors"
+                      >
+                        Email: {emailContact.address}
+                      </a>
+                    </li>
+                  ) : null}
+                </ul>
+              </div>
+            ) : null}
           </div>
         </div>
       </footer>
