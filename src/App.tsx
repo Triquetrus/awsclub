@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { Analytics } from '@vercel/analytics/react';
 import { DemoSection } from './components/DemoSection';
 import { FaqAndClosing } from './components/FaqAndClosing';
 import { Header } from './components/Header';
@@ -19,6 +20,7 @@ export default function App() {
         <DemoSection />
         <FaqAndClosing />
       </main>
+      <Analytics />
     </div>
   );
 }
