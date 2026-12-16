@@ -1,18 +1,16 @@
-import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
+import { getRegisterLinkState } from '../lib/registerLink';
 
-interface HeroSectionProps {
-  onNavigateApply?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
-}
+export function HeroSection() {
+  const register = getRegisterLinkState();
 
-export function HeroSection({ onNavigateApply }: HeroSectionProps) {
   const statusNote =
     siteConfig.registrationStatus === 'closed'
       ? 'Registration for this round is closed.'
-      : siteConfig.registrationStatus === 'coming_soon' || !siteConfig.formResponderUrl
-        ? 'Registration link opens via Google Forms once finalized.'
-        : 'Opens the official Google Form.';
+      : register.isOpen
+        ? 'Opens the official Google Form.'
+        : 'Registration link coming soon.';
 
   return (
     <section className="w-full bg-white pt-7 pb-12 sm:pt-14 sm:pb-20 border-b border-slate-200">
@@ -43,14 +41,21 @@ export function HeroSection({ onNavigateApply }: HeroSectionProps) {
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
-              <a
-                href="/apply"
-                onClick={onNavigateApply}
-                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-md bg-[#FF9900] hover:bg-[#E68A00] text-[#161D26] text-base font-bold whitespace-nowrap shrink-0 transition-colors"
-              >
-                <span>Register</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </a>
+              {register.isOpen && register.href ? (
+                <a
+                  href={register.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-md bg-[#FF9900] hover:bg-[#E68A00] text-[#161D26] text-base font-bold whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <span>{register.label}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+              ) : (
+                <span className="inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-md border border-slate-300 bg-slate-100 text-slate-600 text-base font-semibold whitespace-nowrap shrink-0">
+                  {register.label}
+                </span>
+              )}
 
               <a
                 href="#demo"
@@ -79,7 +84,7 @@ export function HeroSection({ onNavigateApply }: HeroSectionProps) {
                   className="text-[11px] font-medium text-[#FF9900]"
                   style={{ fontFamily: 'var(--font-mono)' }}
                 >
-                  /apply
+                  Student-led
                 </span>
               </div>
 
@@ -90,12 +95,10 @@ export function HeroSection({ onNavigateApply }: HeroSectionProps) {
                 aria-label="Diagram showing students collaborating on campus sites, workshops, and outreach"
               >
                 <rect x="0" y="0" width="380" height="210" fill="#161D26" />
-                {/* Subtle grid lines */}
                 <line x1="20" y1="52" x2="360" y2="52" stroke="#263140" strokeWidth="1" />
                 <line x1="20" y1="105" x2="360" y2="105" stroke="#263140" strokeWidth="1" />
                 <line x1="20" y1="158" x2="360" y2="158" stroke="#263140" strokeWidth="1" />
 
-                {/* Node 1: Student Builders */}
                 <rect x="24" y="34" width="94" height="58" rx="6" fill="#222D3A" stroke="#39495D" strokeWidth="1.5" />
                 <text x="36" y="58" fill="#FFFFFF" fontSize="11" fontWeight="700" fontFamily="system-ui, sans-serif">
                   Builders
@@ -104,11 +107,9 @@ export function HeroSection({ onNavigateApply }: HeroSectionProps) {
                   First-year peers
                 </text>
 
-                {/* Path 1 -> 2 */}
                 <path d="M 118 63 L 154 63" stroke="#FF9900" strokeWidth="2" strokeDasharray="4 4" />
                 <circle cx="136" cy="63" r="3.5" fill="#FF9900" />
 
-                {/* Node 2: Hands-on Labs */}
                 <rect x="154" y="34" width="102" height="58" rx="6" fill="#222D3A" stroke="#FF9900" strokeWidth="1.5" />
                 <text x="166" y="58" fill="#FFFFFF" fontSize="11" fontWeight="700" fontFamily="system-ui, sans-serif">
                   Workshops
@@ -117,11 +118,9 @@ export function HeroSection({ onNavigateApply }: HeroSectionProps) {
                   Beginner-friendly
                 </text>
 
-                {/* Path 2 -> 3 */}
                 <path d="M 256 63 L 284 63 L 284 126" stroke="#FF9900" strokeWidth="2" />
                 <circle cx="284" cy="95" r="3.5" fill="#FF9900" />
 
-                {/* Node 3: Campus Sites & Events */}
                 <rect x="196" y="126" width="160" height="58" rx="6" fill="#222D3A" stroke="#39495D" strokeWidth="1.5" />
                 <text x="210" y="150" fill="#FFFFFF" fontSize="11" fontWeight="700" fontFamily="system-ui, sans-serif">
                   Campus Projects
@@ -130,7 +129,6 @@ export function HeroSection({ onNavigateApply }: HeroSectionProps) {
                   Sites, labs &amp; outreach
                 </text>
 
-                {/* Bottom mono tag inside SVG */}
                 <rect x="24" y="132" width="144" height="46" rx="6" fill="#1B2430" stroke="#2D3A4B" strokeWidth="1" />
                 <text x="36" y="152" fill="#CBD5E1" fontSize="10" fontFamily="monospace">
                   NO EXPERIENCE NEEDED

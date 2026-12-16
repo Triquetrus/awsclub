@@ -1,10 +1,6 @@
-import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
-
-interface FaqAndClosingProps {
-  onNavigateApply?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
-}
+import { getRegisterLinkState } from '../lib/registerLink';
 
 const FAQS = [
   {
@@ -17,7 +13,7 @@ const FAQS = [
   },
   {
     q: 'How does registration work?',
-    a: 'Clicking any Register button goes to /apply, which opens our official Google Form for this recruitment round. There is no coding test or fee.',
+    a: 'Clicking any Register button opens our official Google Form directly. There is no coding test or fee.',
   },
   {
     q: 'What happens after I submit the form?',
@@ -25,7 +21,9 @@ const FAQS = [
   },
 ];
 
-export function FaqAndClosing({ onNavigateApply }: FaqAndClosingProps) {
+export function FaqAndClosing() {
+  const register = getRegisterLinkState();
+
   return (
     <>
       <section id="faq" className="w-full bg-white py-12 sm:py-16 border-b border-slate-200">
@@ -91,14 +89,21 @@ export function FaqAndClosing({ onNavigateApply }: FaqAndClosingProps) {
           </div>
 
           <div className="shrink-0">
-            <a
-              href="/apply"
-              onClick={onNavigateApply}
-              className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-md bg-[#FF9900] hover:bg-[#E68A00] text-[#161D26] text-base font-bold whitespace-nowrap shrink-0 transition-colors"
-            >
-              <span>Register</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </a>
+            {register.isOpen && register.href ? (
+              <a
+                href={register.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-md bg-[#FF9900] hover:bg-[#E68A00] text-[#161D26] text-base font-bold whitespace-nowrap shrink-0 transition-colors"
+              >
+                <span>{register.label}</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+            ) : (
+              <span className="inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-md border border-slate-600 bg-slate-800 text-slate-300 text-base font-semibold whitespace-nowrap shrink-0">
+                {register.label}
+              </span>
+            )}
           </div>
         </div>
       </section>
@@ -112,22 +117,29 @@ export function FaqAndClosing({ onNavigateApply }: FaqAndClosingProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
-            <a href="/#about" className="inline-flex items-center min-h-[44px] hover:text-white transition-colors">
+            <a href="#about" className="inline-flex items-center min-h-[44px] hover:text-white transition-colors">
               About
             </a>
-            <a href="/#demo" className="inline-flex items-center min-h-[44px] hover:text-white transition-colors">
+            <a href="#demo" className="inline-flex items-center min-h-[44px] hover:text-white transition-colors">
               3D Demo
             </a>
-            <a href="/#faq" className="inline-flex items-center min-h-[44px] hover:text-white transition-colors">
+            <a href="#faq" className="inline-flex items-center min-h-[44px] hover:text-white transition-colors">
               FAQ
             </a>
-            <a
-              href="/apply"
-              onClick={onNavigateApply}
-              className="inline-flex items-center min-h-[44px] font-semibold text-[#FF9900] hover:underline underline-offset-4"
-            >
-              Register
-            </a>
+            {register.isOpen && register.href ? (
+              <a
+                href={register.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center min-h-[44px] font-semibold text-[#FF9900] hover:underline underline-offset-4"
+              >
+                {register.label}
+              </a>
+            ) : (
+              <span className="inline-flex items-center min-h-[44px] font-semibold text-slate-400">
+                {register.label}
+              </span>
+            )}
           </div>
         </div>
       </footer>

@@ -1,13 +1,10 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { ArrowRight, Pause, Play, RotateCcw } from 'lucide-react';
+import { getRegisterLinkState } from '../lib/registerLink';
 import { StaticQrStory } from './StaticQrStory';
 
 const LazyQrWalkthroughScene = lazy(() => import('./QrWalkthroughScene'));
 const DEMO_DURATION = 13.5;
-
-interface DemoSectionProps {
-  onNavigateApply?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
-}
 
 const STEPS = [
   {
@@ -36,7 +33,8 @@ function getStepIndexForTime(t: number): number {
   return 2;
 }
 
-export function DemoSection({ onNavigateApply }: DemoSectionProps) {
+export function DemoSection() {
+  const register = getRegisterLinkState();
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
   const [viewMode, setViewMode] = useState<'3d' | 'static'>('3d');
@@ -236,14 +234,21 @@ export function DemoSection({ onNavigateApply }: DemoSectionProps) {
             </p>
           </div>
 
-          <a
-            href="/apply"
-            onClick={onNavigateApply}
-            className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-md bg-[#FF9900] hover:bg-[#E68A00] text-[#161D26] text-base font-bold whitespace-nowrap shrink-0 transition-colors"
-          >
-            <span>Register</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </a>
+          {register.isOpen && register.href ? (
+            <a
+              href={register.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-md bg-[#FF9900] hover:bg-[#E68A00] text-[#161D26] text-base font-bold whitespace-nowrap shrink-0 transition-colors"
+            >
+              <span>{register.label}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+          ) : (
+            <span className="inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-md border border-slate-300 bg-slate-100 text-slate-600 text-base font-semibold whitespace-nowrap shrink-0">
+              {register.label}
+            </span>
+          )}
         </div>
       </div>
     </section>
