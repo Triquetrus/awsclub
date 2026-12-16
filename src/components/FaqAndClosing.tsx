@@ -1,28 +1,31 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
 import { getRegisterLinkState } from '../lib/registerLink';
 import { useRevealOnScroll } from '../lib/useRevealOnScroll';
 
-const FAQS = [
+const PRIMARY_FAQS = [
   {
     q: 'Do I need AWS or cloud experience to join?',
     a: 'No. Beginners are welcome, and no prior AWS experience is required. We start with core fundamentals and learn together through hands-on sessions.',
   },
   {
     q: 'Who is this recruitment round for?',
-    a: 'Open to first- and second-year RIT students.',
+    a: 'Open to first- and second-year RIT students from any branch, including non-technical departments.',
+  },
+  {
+    q: 'How are roles and responsibilities assigned?',
+    a: 'Roles and responsibilities are assigned based on the interview and each student’s individual contribution.',
   },
   {
     q: 'How does registration work?',
     a: 'Clicking any Register button opens our official Google Form directly. There is no coding test or fee.',
   },
+];
+
+const MORE_FAQS = [
   {
     q: 'What happens after I submit the form?',
     a: 'The student recruitment team reviews applications and emails applicants about the next steps.',
-  },
-  {
-    q: 'How are roles and responsibilities assigned?',
-    a: 'Roles and responsibilities are assigned based on the interview and each student’s individual contribution.',
   },
 ];
 
@@ -58,7 +61,7 @@ export function FaqAndClosing() {
     <>
       <section
         id="faq"
-        className="scroll-mt-20 w-full bg-white py-12 sm:py-16 border-b border-slate-200"
+        className="scroll-mt-20 w-full section-glass-backdrop py-12 sm:py-16 border-b border-slate-200/90"
       >
         <div ref={faqRevealRef} className={`mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 ${faqRevealClass}`}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
@@ -72,7 +75,7 @@ export function FaqAndClosing() {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(22,29,38,0.03)]">
+              <div className="surface-card-light p-4">
                 <img
                   src="/assets/web/teams.png"
                   alt=""
@@ -86,7 +89,7 @@ export function FaqAndClosing() {
               </div>
 
               {siteConfig.verifiedContact ? (
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-5">
+                <div className="surface-card-light p-5">
                   <h3 className="text-sm font-bold text-[#161D26] mb-1.5">
                     Verified organizer contact
                   </h3>
@@ -100,19 +103,45 @@ export function FaqAndClosing() {
               ) : null}
             </div>
 
-            <div className="lg:col-span-8">
-              <dl className="divide-y divide-slate-200 border-t border-b border-slate-200">
-                {FAQS.map((item) => (
-                  <div key={item.q} className="py-5">
-                    <dt className="text-base font-bold text-[#161D26] mb-1.5">
-                      {item.q}
-                    </dt>
-                    <dd className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                      {item.a}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+            <div className="lg:col-span-8 space-y-4">
+              <div className="surface-card-light px-5 sm:px-6">
+                <dl className="divide-y divide-slate-200/80">
+                  {PRIMARY_FAQS.map((item) => (
+                    <div key={item.q} className="py-5">
+                      <dt className="text-base font-bold text-[#161D26] mb-1.5">
+                        {item.q}
+                      </dt>
+                      <dd className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                        {item.a}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+
+              <details className="surface-card-light group overflow-hidden">
+                <summary className="list-none cursor-pointer select-none px-5 sm:px-6 py-4 min-h-[48px] flex items-center justify-between gap-3 text-sm sm:text-base font-bold text-[#161D26] hover:bg-slate-50/80 btn-interactive">
+                  <span>More FAQs</span>
+                  <ChevronDown
+                    className="w-4 h-4 text-slate-500 transition-transform duration-200 group-open:rotate-180 shrink-0"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div className="px-5 sm:px-6 border-t border-slate-200/80">
+                  <dl className="divide-y divide-slate-200/80">
+                    {MORE_FAQS.map((item) => (
+                      <div key={item.q} className="py-4 sm:py-5">
+                        <dt className="text-base font-bold text-[#161D26] mb-1.5">
+                          {item.q}
+                        </dt>
+                        <dd className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                          {item.a}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </details>
             </div>
           </div>
         </div>
@@ -153,7 +182,7 @@ export function FaqAndClosing() {
       </section>
 
       {/* Compact solid-navy footer with 3 groups: Club identity, Explore, Contact */}
-      <footer className="w-full bg-[#11171E] text-slate-300 py-8 sm:py-10 border-t border-white/10">
+      <footer className="w-full bg-[#11171E] text-slate-300 pt-8 pb-7 sm:pt-10 sm:pb-8 border-t border-white/10">
         <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 text-xs sm:text-sm">
             {/* Group 1: Club identity */}
@@ -164,8 +193,8 @@ export function FaqAndClosing() {
                     <img
                       src={siteConfig.ritLogoSrc}
                       alt={siteConfig.institutionFull}
-                      width={240}
-                      height={93}
+                      width={720}
+                      height={279}
                       loading="lazy"
                       referrerPolicy="no-referrer"
                       className="h-[18px] w-auto object-contain rounded-[2px] shrink-0"
@@ -176,11 +205,11 @@ export function FaqAndClosing() {
                 <img
                   src="/assets/web/aws-white.png"
                   alt="AWS"
-                  width={180}
-                  height={108}
+                  width={360}
+                  height={215}
                   loading="lazy"
                   referrerPolicy="no-referrer"
-                  className="h-[17px] w-auto object-contain shrink-0 translate-y-[1px]"
+                  className="h-[18px] w-auto object-contain shrink-0 translate-y-[1px]"
                 />
                 <span className="font-semibold text-white">
                   {siteConfig.clubName}
@@ -224,13 +253,23 @@ export function FaqAndClosing() {
               </ul>
             </div>
 
-            {/* Group 3: Contact (shown only when official values are configured) */}
+            {/* Group 3: Contact */}
             {hasOfficialContacts ? (
               <div className="md:col-span-3 space-y-2">
                 <h3 className="text-xs font-semibold text-slate-400">
                   Contact
                 </h3>
                 <ul className="space-y-1">
+                  {emailContact ? (
+                    <li>
+                      <a
+                        href={emailContact.href}
+                        className="inline-flex items-center min-h-[36px] text-slate-200 hover:text-white underline decoration-[#FF9900]/70 underline-offset-4 transition-colors"
+                      >
+                        Email: {emailContact.address}
+                      </a>
+                    </li>
+                  ) : null}
                   {instagramContact ? (
                     <li>
                       <a
@@ -243,19 +282,15 @@ export function FaqAndClosing() {
                       </a>
                     </li>
                   ) : null}
-                  {emailContact ? (
-                    <li>
-                      <a
-                        href={emailContact.href}
-                        className="inline-flex items-center min-h-[36px] text-slate-200 hover:text-white underline decoration-[#FF9900]/70 underline-offset-4 transition-colors"
-                      >
-                        Email: {emailContact.address}
-                      </a>
-                    </li>
-                  ) : null}
                 </ul>
               </div>
             ) : null}
+          </div>
+
+          <div className="mt-7 pt-5 border-t border-white/10">
+            <p className="text-xs text-slate-500">
+              Website by Triquetrus
+            </p>
           </div>
         </div>
       </footer>

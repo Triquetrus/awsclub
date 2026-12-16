@@ -39,22 +39,22 @@ export function Header() {
         scrolled ? 'shadow-[0_4px_16px_-4px_rgba(22,29,38,0.08)]' : 'shadow-none'
       }`}
     >
-      <div className="mx-auto max-w-[1160px] px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-6">
+      <div className="mx-auto max-w-[1160px] px-3 sm:px-6 lg:px-8 h-[60px] sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
         {/* Left-aligned combined brand group: RIT mark | AWS Student Builder Group */}
         <a
           href="/"
-          className="inline-flex items-center gap-1 sm:gap-2.5 min-h-[44px] min-w-0 text-[#161D26] hover:text-[#222D3A] whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 sm:gap-2.5 min-h-[44px] min-w-0 text-[#161D26] hover:text-[#222D3A] whitespace-nowrap"
           aria-label={`${siteConfig.clubName} at ${siteConfig.institutionFull}`}
         >
           {siteConfig.ritLogoSrc && !ritLogoFailed ? (
             <img
               src={siteConfig.ritLogoSrc}
               alt={siteConfig.institutionFull}
-              width={240}
-              height={93}
+              width={720}
+              height={279}
               referrerPolicy="no-referrer"
               onError={() => setRitLogoFailed(true)}
-              className="h-[15px] sm:h-[22px] w-auto object-contain rounded-[2px] border border-slate-200/80 shrink-0"
+              className="h-[16px] sm:h-[21px] w-auto object-contain rounded-[2px] border border-slate-200/80 shrink-0"
             />
           ) : (
             <span className="text-[11px] sm:text-xs font-semibold text-slate-700 truncate max-w-[110px] sm:max-w-[240px]">
@@ -64,19 +64,19 @@ export function Header() {
 
           <span
             aria-hidden="true"
-            className="inline-block h-3.5 sm:h-5 w-px bg-slate-200 shrink-0"
+            className="inline-block h-4 sm:h-5 w-px bg-slate-300/80 shrink-0"
           />
 
-          <span className="inline-flex items-center gap-1 sm:gap-2 min-w-0">
+          <span className="inline-flex items-center gap-1.5 sm:gap-2 min-w-0">
             <img
               src="/assets/web/aws-dark.png"
               alt="AWS"
-              width={180}
-              height={108}
+              width={360}
+              height={215}
               referrerPolicy="no-referrer"
-              className="h-[14px] sm:h-[21px] w-auto object-contain shrink-0 translate-y-[1px]"
+              className="h-[16px] sm:h-[21px] w-auto object-contain shrink-0 translate-y-[1px]"
             />
-            <span className="text-[11.5px] sm:text-[15px] font-bold tracking-tight">
+            <span className="text-[11.5px] sm:text-[15px] font-bold tracking-tight leading-none">
               Student Builder Group
             </span>
           </span>

@@ -40,6 +40,6 @@ export function useRevealOnScroll<T extends HTMLElement>() {
 
   return {
     ref,
-    revealClass: `section-reveal ${revealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'}`,
+    revealClass: revealed ? '' : 'section-reveal opacity-0 translate-y-2',
   };
 }
