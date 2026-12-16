@@ -9,7 +9,7 @@ const FAQS = [
   },
   {
     q: 'Who is this recruitment round for?',
-    a: `This round is open to ${siteConfig.institutionShort} students from all years looking to learn and build with peers. Beginners are welcome.`,
+    a: 'Open to first- and second-year RIT students.',
   },
   {
     q: 'How does registration work?',
@@ -50,23 +50,19 @@ export function FaqAndClosing() {
                 />
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-5">
-                <h3 className="text-sm font-bold text-[#161D26] mb-1.5">
-                  Verified organizer contact
-                </h3>
-                {siteConfig.verifiedContact ? (
+              {siteConfig.verifiedContact ? (
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-5">
+                  <h3 className="text-sm font-bold text-[#161D26] mb-1.5">
+                    Verified organizer contact
+                  </h3>
                   <a
                     href={siteConfig.verifiedContact.href}
                     className="text-sm font-medium text-[#161D26] underline decoration-[#FF9900] underline-offset-4 hover:text-slate-700"
                   >
                     {siteConfig.verifiedContact.label}
                   </a>
-                ) : (
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    Official student organizer contact details will be listed here once verified.
-                  </p>
-                )}
-              </div>
+                </div>
+              ) : null}
             </div>
 
             <div className="lg:col-span-8">
