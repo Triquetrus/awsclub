@@ -62,8 +62,8 @@ export const siteConfig: SiteConfig = {
   verifiedContact: null,
   ritLogoSrc: '/assets/web/rit-logo.png',
   officialContacts: {
-    instagramUrl: null,
-    clubEmail: null,
+    instagramUrl: 'https://www.instagram.com/aws_sbg_rit/',
+    clubEmail: 'awssbg@ritindia.edu',
   },
   canonicalSiteUrl: 'https://awsclub-rit.vercel.app/',
   formResponderUrl: 'https://forms.gle/xs2fhzgeBJMfphLQ8',
