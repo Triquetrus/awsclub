@@ -13,7 +13,7 @@ const OBJECTIVES = [
   },
   {
     title: 'Build with a team',
-    description: 'Collaborate with peers across departments.',
+    description: 'Collaborate across engineering and non-technical branches.',
   },
 ];
 
@@ -28,7 +28,7 @@ export function HeroSection() {
         : 'Registration link coming soon.';
 
   return (
-    <section className="w-full bg-white pt-7 pb-12 sm:pt-12 sm:pb-16 border-b border-slate-200">
+    <section className="w-full section-glass-backdrop pt-7 pb-12 sm:pt-12 sm:pb-16 border-b border-slate-200/90">
       <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7">
@@ -59,11 +59,11 @@ export function HeroSection() {
               <h2 className="text-xs font-semibold tracking-wide text-slate-600 mb-2.5">
                 What we’re here to do
               </h2>
-              <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+              <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {OBJECTIVES.map((item) => (
                   <li
                     key={item.title}
-                    className="rounded-lg border border-slate-200/90 bg-slate-50/90 shadow-[0_1px_2px_rgba(22,29,38,0.04)] px-3.5 py-3"
+                    className="surface-card-light px-4 py-3.5"
                   >
                     <h3 className="text-sm font-bold text-[#161D26] mb-1">
                       {item.title}
@@ -99,16 +99,16 @@ export function HeroSection() {
             </p>
           </div>
 
-          {/* Navy hero illustration without duplicate club heading, extra logos, or student-led tag */}
+          {/* Navy hero illustration with macOS-like lifted dark rim */}
           <div className="lg:col-span-5 hidden sm:block">
-            <div className="rounded-lg border border-slate-800/80 bg-[#161D26] p-5 sm:p-6 shadow-[0_16px_36px_-14px_rgba(22,29,38,0.32)]">
+            <div className="surface-card-dark p-5 sm:p-6">
               <svg
                 viewBox="0 0 380 216"
                 className="w-full h-auto block"
                 role="img"
                 aria-label="Illustration showing RIT students joining beginner-friendly workshops and collaborating on campus projects"
               >
-                <rect x="0" y="0" width="380" height="216" fill="#161D26" />
+                <rect x="0" y="0" width="380" height="216" fill="transparent" />
                 <line x1="16" y1="42" x2="364" y2="42" stroke="#263140" strokeWidth="1" />
                 <line x1="16" y1="108" x2="364" y2="108" stroke="#263140" strokeWidth="1" />
                 <line x1="16" y1="174" x2="364" y2="174" stroke="#263140" strokeWidth="1" />

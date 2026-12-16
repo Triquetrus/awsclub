@@ -1,4 +1,12 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import {
   DEMO_CHAPTERS,
@@ -31,6 +39,7 @@ export function DemoSection() {
   });
   const [webglUnavailable, setWebglUnavailable] = useState(false);
   const [shouldLoad3d, setShouldLoad3d] = useState(false);
+  const [is3dReady, setIs3dReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [seekVersion, setSeekVersion] = useState(0);
@@ -43,39 +52,25 @@ export function DemoSection() {
     return () => mq.removeEventListener('change', update);
   }, []);
 
+  // Pause fallback SVG animation when section scrolls off-screen
+  const [isSectionVisible, setIsSectionVisible] = useState(true);
   useEffect(() => {
-    if (!probeWebglSupport()) {
-      setWebglUnavailable(true);
-    }
-  }, []);
-
-  // Lazy-load Three.js only once the demo approaches the viewport or user interacts
-  useEffect(() => {
-    if (shouldLoad3d || prefersReducedMotion || webglUnavailable) return;
     const node = sectionRef.current;
-    if (!node) return;
-
-    if (typeof IntersectionObserver === 'undefined') {
-      setShouldLoad3d(true);
-      return;
-    }
-
+    if (!node || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setShouldLoad3d(true);
-          observer.disconnect();
-        }
+        const entry = entries[0];
+        setIsSectionVisible(entry ? entry.isIntersecting : true);
       },
-      { rootMargin: '180px 0px' },
+      { threshold: 0.05 },
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [shouldLoad3d, prefersReducedMotion, webglUnavailable]);
+  }, []);
 
   // Fallback animation loop for the lightweight SVG scene when WebGL is unavailable (and motion allowed)
   useEffect(() => {
-    if (!webglUnavailable || prefersReducedMotion || !isPlaying) return;
+    if (!webglUnavailable || prefersReducedMotion || !isPlaying || !isSectionVisible) return;
 
     let rafId = 0;
     let last = performance.now();
@@ -102,50 +97,139 @@ export function DemoSection() {
 
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
-  }, [webglUnavailable, prefersReducedMotion, isPlaying]);
+  }, [webglUnavailable, prefersReducedMotion, isPlaying, isSectionVisible]);
+
+  // Activate 3D engine only on explicit user interaction (Play, Replay, Seek, Chapter)
+  const activateSceneEngine = useCallback(() => {
+    if (shouldLoad3d || webglUnavailable || prefersReducedMotion) return;
+    if (!probeWebglSupport()) {
+      setWebglUnavailable(true);
+      return;
+    }
+    setShouldLoad3d(true);
+  }, [shouldLoad3d, webglUnavailable, prefersReducedMotion]);
 
   const activeChapterIndex = getChapterIndexForTime(currentTime);
   const activeChapter = DEMO_CHAPTERS[activeChapterIndex];
 
-  const handlePlay = () => {
-    setShouldLoad3d(true);
+  const handlePlay = useCallback(() => {
+    activateSceneEngine();
     if (currentTime >= DEMO_DURATION_SEC - 0.1) {
       setCurrentTime(0);
       setSeekVersion((v) => v + 1);
     }
     setIsPlaying(true);
-  };
+  }, [activateSceneEngine, currentTime]);
 
-  const handlePause = () => {
+  const handlePause = useCallback(() => {
     setIsPlaying(false);
-  };
+  }, []);
 
-  const handleReplay = () => {
-    setShouldLoad3d(true);
+  const handleTogglePlay = useCallback(() => {
+    if (isPlaying) {
+      handlePause();
+    } else {
+      handlePlay();
+    }
+  }, [isPlaying, handlePause, handlePlay]);
+
+  const handleReplay = useCallback(() => {
+    activateSceneEngine();
     setCurrentTime(0);
     setSeekVersion((v) => v + 1);
     setIsPlaying(true);
-  };
+  }, [activateSceneEngine]);
 
-  const handleSeek = (nextTime: number) => {
-    const clamped = Math.max(0, Math.min(DEMO_DURATION_SEC, nextTime));
-    setShouldLoad3d(true);
-    setIsPlaying(false);
-    setCurrentTime(clamped);
-    setSeekVersion((v) => v + 1);
-  };
+  const handleSeek = useCallback(
+    (nextTime: number) => {
+      const clamped = Math.max(0, Math.min(DEMO_DURATION_SEC, nextTime));
+      activateSceneEngine();
+      setIsPlaying(false);
+      setCurrentTime(clamped);
+      setSeekVersion((v) => v + 1);
+    },
+    [activateSceneEngine],
+  );
 
-  const handleSelectChapter = (chapterIndex: number) => {
-    const target = DEMO_CHAPTERS[chapterIndex];
-    if (!target) return;
-    handleSeek(target.jumpTime);
-  };
+  const handleSelectChapter = useCallback(
+    (chapterIndex: number) => {
+      const target = DEMO_CHAPTERS[chapterIndex];
+      if (!target) return;
+      handleSeek(target.jumpTime);
+    },
+    [handleSeek],
+  );
+
+  const handleFirstFrameReady = useCallback(() => {
+    setIs3dReady(true);
+  }, []);
+
+  const handleWebglUnavailable = useCallback(() => {
+    setWebglUnavailable(true);
+    setIs3dReady(false);
+  }, []);
+
+  const handlePlayerKeyDown = useCallback(
+    (e: ReactKeyboardEvent<HTMLDivElement>) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName ?? '';
+      const isInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      const isInteractiveButton = tag === 'BUTTON' || tag === 'A';
+
+      if (e.key === 'k' || e.key === 'K') {
+        if (!isInput) {
+          e.preventDefault();
+          handleTogglePlay();
+        }
+        return;
+      }
+
+      if (e.key === ' ' && !isInput && !isInteractiveButton) {
+        e.preventDefault();
+        handleTogglePlay();
+        return;
+      }
+
+      if (isInput) return;
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const step = e.shiftKey ? 0.25 : 1.0;
+        handleSeek(currentTime - step);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        const step = e.shiftKey ? 0.25 : 1.0;
+        handleSeek(currentTime + step);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        handleSeek(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        handleSeek(DEMO_DURATION_SEC);
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        handleReplay();
+      } else if (e.key === '1') {
+        e.preventDefault();
+        handleSelectChapter(0);
+      } else if (e.key === '2') {
+        e.preventDefault();
+        handleSelectChapter(1);
+      } else if (e.key === '3') {
+        e.preventDefault();
+        handleSelectChapter(2);
+      }
+    },
+    [currentTime, handleReplay, handleSeek, handleSelectChapter, handleTogglePlay],
+  );
+
+  const showOpeningStillOverlay = !webglUnavailable && (!shouldLoad3d || !is3dReady);
 
   return (
     <section
       id="demo"
       ref={sectionRef}
-      className="scroll-mt-20 w-full bg-slate-50 py-12 sm:py-16 border-b border-slate-200"
+      className="scroll-mt-20 w-full section-glass-backdrop py-12 sm:py-16 border-b border-slate-200/90"
     >
       <div ref={revealRef} className={`mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 ${revealClass}`}>
         <div className="max-w-2xl mb-6 sm:mb-8">
@@ -188,34 +272,51 @@ export function DemoSection() {
             />
           </div>
         ) : (
-          <div className="rounded-lg border border-slate-200 bg-white overflow-hidden shadow-[0_1px_3px_rgba(22,29,38,0.05)]">
-            {/* Matte navy stage matching renderer background (#161D26) so there is never a white flash */}
-            <div className="w-full h-[330px] sm:h-[400px] md:h-[460px] lg:h-[520px] bg-[#161D26] relative">
+          <div
+            role="region"
+            aria-label="From QR code to web page interactive demo"
+            onKeyDown={handlePlayerKeyDown}
+            className="surface-card-light overflow-hidden"
+          >
+            {/* Steady matte navy stage (#161D26), portrait-proportioned on mobile for tight unclipped framing */}
+            <div
+              tabIndex={0}
+              aria-label="Interactive walkthrough stage. Press Space or K to play or pause, Left or Right arrow to seek, 1 to 3 for chapters, and R to replay."
+              className="w-full h-[430px] sm:h-[440px] md:h-[480px] lg:h-[520px] bg-[#161D26] relative overflow-hidden"
+            >
               {webglUnavailable ? (
                 <StaticQrStory
                   mode="animated"
                   currentTime={currentTime}
                 />
-              ) : shouldLoad3d ? (
-                <Suspense
-                  fallback={<div className="w-full h-full bg-[#161D26]" aria-hidden="true" />}
-                >
-                  <LazyQrWalkthroughScene
-                    currentTime={currentTime}
-                    isPlaying={isPlaying}
-                    seekVersion={seekVersion}
-                    onTimeChange={setCurrentTime}
-                    onPlaybackComplete={() => setIsPlaying(false)}
-                    onWebglUnavailable={() => setWebglUnavailable(true)}
-                  />
-                </Suspense>
               ) : (
-                <div className="w-full h-full bg-[#161D26]" aria-hidden="true" />
+                <>
+                  {shouldLoad3d ? (
+                    <Suspense fallback={null}>
+                      <LazyQrWalkthroughScene
+                        currentTime={currentTime}
+                        isPlaying={isPlaying}
+                        seekVersion={seekVersion}
+                        onTimeChange={setCurrentTime}
+                        onPlaybackComplete={handlePause}
+                        onWebglUnavailable={handleWebglUnavailable}
+                        onFirstFrameReady={handleFirstFrameReady}
+                      />
+                    </Suspense>
+                  ) : null}
+
+                  {/* Keep optimized SVG still visible until Three.js renders its first frame */}
+                  {showOpeningStillOverlay ? (
+                    <div className="absolute inset-0 z-10 bg-[#161D26]">
+                      <StaticQrStory mode="opening-still" currentTime={0} />
+                    </div>
+                  ) : null}
+                </>
               )}
             </div>
 
-            {/* Captions, playback controls, seek slider & chapters in normal page flow below the stage */}
-            <div className="border-t border-slate-200 bg-white p-4 sm:p-5 space-y-4">
+            {/* Captions, playback controls, seek slider & chapters strictly outside the canvas */}
+            <div className="border-t border-slate-200/80 bg-white/75 p-4 sm:p-5 space-y-4">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="min-w-0">
                   <div
@@ -224,6 +325,12 @@ export function DemoSection() {
                   >
                     <span className="font-semibold text-[#161D26] whitespace-nowrap">
                       {activeChapter.label} ({activeChapter.timeRange})
+                    </span>
+                    <span aria-hidden="true" className="text-slate-400">
+                      ·
+                    </span>
+                    <span className="text-slate-500 tabular-nums whitespace-nowrap">
+                      {currentTime.toFixed(1)}s / {DEMO_DURATION_SEC.toFixed(0)}s
                     </span>
                   </div>
                   <p
@@ -313,9 +420,15 @@ export function DemoSection() {
           </div>
         )}
 
-        <p className="mt-5 text-sm sm:text-base text-slate-600 leading-relaxed">
-          Explore cloud concepts like this through hands-on projects and workshops at RIT.
-        </p>
+        <div className="surface-callout mt-4 px-4 py-3 sm:px-5 sm:py-3.5 flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="w-1.5 h-5 rounded-full bg-[#FF9900] shrink-0"
+          />
+          <p className="text-sm sm:text-[15px] font-medium text-[#161D26] leading-snug">
+            Explore cloud concepts like this through hands-on projects and workshops at AWS Student Builder Group at RIT.
+          </p>
+        </div>
       </div>
     </section>
   );

@@ -91,7 +91,7 @@ export function WhatYouCouldBuild() {
   return (
     <section
       id="about"
-      className="scroll-mt-20 w-full bg-white py-12 sm:py-16 border-b border-slate-200"
+      className="scroll-mt-20 w-full section-glass-backdrop py-12 sm:py-16 border-b border-slate-200/90"
     >
       <div ref={ref} className={`mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 ${revealClass}`}>
         <div className="flex items-start gap-4 max-w-2xl mb-8 sm:mb-10">
@@ -110,7 +110,7 @@ export function WhatYouCouldBuild() {
               What you could build
             </h2>
             <p className="text-base text-slate-600 leading-relaxed">
-              Examples of student-led work in the group—meant to show how you can contribute, not fixed project commitments.
+              Examples of projects and club work—meant to show how you can contribute, not fixed commitments.
             </p>
           </div>
         </div>
@@ -119,7 +119,7 @@ export function WhatYouCouldBuild() {
           {EXAMPLES.map((item) => (
             <article
               key={item.number}
-              className="flex flex-col rounded-lg border border-slate-200 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(22,29,38,0.03)]"
+              className="surface-card-light flex flex-col p-5 sm:p-6"
             >
               <div className="mb-5">{item.illustration}</div>
               <h3 className="text-lg font-bold text-[#161D26] mb-2">
