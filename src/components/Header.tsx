@@ -1,0 +1,58 @@
+import React from 'react';
+import { siteConfig } from '../config/siteConfig';
+
+interface HeaderProps {
+  onNavigateApply?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+}
+
+export function Header({ onNavigateApply }: HeaderProps) {
+  return (
+    <header className="w-full bg-white border-b border-slate-200">
+      <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+        {/* Zone 1: Single-line club identity wordmark */}
+        <a
+          href="/"
+          className="inline-flex items-center min-h-[44px] text-[15px] sm:text-base font-bold tracking-tight text-[#161D26] whitespace-nowrap shrink-0 hover:text-[#222D3A] transition-colors"
+        >
+          {siteConfig.clubName}
+        </a>
+
+        {/* Zone 2: Concise single-line navigation links */}
+        <nav
+          aria-label="Primary navigation"
+          className="order-3 sm:order-2 w-full sm:w-auto flex items-center justify-between sm:justify-center gap-4 sm:gap-6 border-t border-slate-100 sm:border-t-0 pt-1.5 sm:pt-0 text-sm font-medium text-slate-700"
+        >
+          <a
+            href="/#about"
+            className="inline-flex items-center min-h-[44px] px-1 hover:text-[#161D26] hover:underline underline-offset-4 decoration-[#FF9900] decoration-2 whitespace-nowrap shrink-0 transition-colors"
+          >
+            About
+          </a>
+          <a
+            href="/#demo"
+            className="inline-flex items-center min-h-[44px] px-1 hover:text-[#161D26] hover:underline underline-offset-4 decoration-[#FF9900] decoration-2 whitespace-nowrap shrink-0 transition-colors"
+          >
+            3D Demo
+          </a>
+          <a
+            href="/#faq"
+            className="inline-flex items-center min-h-[44px] px-1 hover:text-[#161D26] hover:underline underline-offset-4 decoration-[#FF9900] decoration-2 whitespace-nowrap shrink-0 transition-colors"
+          >
+            FAQ
+          </a>
+        </nav>
+
+        {/* Zone 3: Single primary action */}
+        <div className="order-2 sm:order-3 shrink-0">
+          <a
+            href="/apply"
+            onClick={onNavigateApply}
+            className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-md bg-[#FF9900] hover:bg-[#E68A00] text-[#161D26] text-sm font-bold whitespace-nowrap shrink-0 transition-colors"
+          >
+            Register
+          </a>
+        </div>
+      </div>
+    </header>
+  );
+}
