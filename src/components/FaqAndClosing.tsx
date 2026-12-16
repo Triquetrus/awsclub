@@ -29,13 +29,26 @@ export function FaqAndClosing() {
       <section id="faq" className="w-full bg-white py-12 sm:py-16 border-b border-slate-200">
         <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-            <div className="lg:col-span-4">
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#161D26] mb-3">
-                Frequently asked questions
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
-                Straight answers about joining the student-led group at RIT.
-              </p>
+            <div className="lg:col-span-4 space-y-5">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#161D26] mb-3">
+                  Frequently asked questions
+                </h2>
+                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                  Straight answers about joining the student-led group at RIT.
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-slate-200 bg-white p-4">
+                <img
+                  src="/assets/aistudio/teams_20ded412.png"
+                  alt=""
+                  aria-hidden="true"
+                  width={688}
+                  height={387}
+                  className="w-full h-auto block object-contain"
+                />
+              </div>
 
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-5">
                 <h3 className="text-sm font-bold text-[#161D26] mb-1.5">
@@ -110,9 +123,16 @@ export function FaqAndClosing() {
 
       <footer className="w-full bg-[#11171E] text-slate-300 py-8 border-t border-white/10">
         <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm">
-          <div>
-            <span className="font-semibold text-white">{siteConfig.clubName}</span>
-            <span aria-hidden="true" className="mx-2 text-slate-500">·</span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <img
+              src="/assets/aistudio/aws-white_69ca3422.png"
+              alt="AWS"
+              width={30}
+              height={18}
+              className="h-[18px] w-auto object-contain shrink-0 translate-y-[1px]"
+            />
+            <span className="font-semibold text-white">Student Builder Group</span>
+            <span aria-hidden="true" className="text-slate-500">·</span>
             <span>Student-led at {siteConfig.institutionFull} ({siteConfig.institutionShort})</span>
           </div>
 

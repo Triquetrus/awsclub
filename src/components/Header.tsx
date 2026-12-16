@@ -6,13 +6,21 @@ export function Header() {
 
   return (
     <header className="w-full bg-white border-b border-slate-200">
-      <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-        {/* Zone 1: Single-line club identity wordmark */}
+      <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-x-4 sm:gap-x-8 gap-y-2.5">
+        {/* Zone 1: Single-line approved brandmark + club identity wordmark */}
         <a
           href="/"
-          className="inline-flex items-center min-h-[44px] text-[15px] sm:text-base font-bold tracking-tight text-[#161D26] whitespace-nowrap shrink-0 hover:text-[#222D3A] transition-colors"
+          className="inline-flex items-center gap-2 min-h-[44px] text-[14px] sm:text-base font-bold tracking-tight text-[#161D26] whitespace-nowrap shrink-0 hover:text-[#222D3A] transition-colors"
+          aria-label={`${siteConfig.clubName} at ${siteConfig.institutionShort}`}
         >
-          {siteConfig.clubName}
+          <img
+            src="/assets/aistudio/aws_94d3bee1.png"
+            alt="AWS"
+            width={36}
+            height={22}
+            className="h-[18px] sm:h-[21px] w-auto object-contain shrink-0 translate-y-[1px]"
+          />
+          <span>Student Builder Group</span>
         </a>
 
         {/* Zone 2: Concise single-line navigation links */}
@@ -47,7 +55,7 @@ export function Header() {
               href={register.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-md bg-[#FF9900] hover:bg-[#E68A00] text-[#161D26] text-sm font-bold whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center justify-center min-h-[44px] px-4 sm:px-5 py-2.5 rounded-md bg-[#FF9900] hover:bg-[#E68A00] text-[#161D26] text-sm font-bold whitespace-nowrap shrink-0 transition-colors"
             >
               {register.label}
             </a>

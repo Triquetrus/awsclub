@@ -88,13 +88,23 @@ export function WhatYouCouldBuild() {
   return (
     <section id="about" className="w-full bg-white py-12 sm:py-16 border-b border-slate-200">
       <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl mb-8 sm:mb-10">
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#161D26] mb-3">
-            What you could build
-          </h2>
-          <p className="text-base text-slate-600 leading-relaxed">
-            Examples of student-led work in the group—meant to show how you can contribute, not fixed project commitments.
-          </p>
+        <div className="flex items-start gap-4 max-w-2xl mb-8 sm:mb-10">
+          <img
+            src="/assets/aistudio/builder-blue_9f93d452.png"
+            alt=""
+            aria-hidden="true"
+            width={48}
+            height={48}
+            className="w-11 h-11 sm:w-12 sm:h-12 object-contain shrink-0 mt-0.5"
+          />
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#161D26] mb-2">
+              What you could build
+            </h2>
+            <p className="text-base text-slate-600 leading-relaxed">
+              Examples of student-led work in the group—meant to show how you can contribute, not fixed project commitments.
+            </p>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

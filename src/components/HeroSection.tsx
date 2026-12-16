@@ -70,70 +70,89 @@ export function HeroSection() {
             </p>
           </div>
 
-          {/* Editorial campus builder architecture diagram (desktop/tablet accent) */}
+          {/* Editorial campus builder panel with approved navy banner and white brandmark */}
           <div className="lg:col-span-5 hidden sm:block">
-            <div className="rounded-lg border border-slate-200 bg-[#161D26] p-6 sm:p-7 text-white">
-              <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
+            <div className="rounded-lg border border-slate-200 bg-[#161D26] p-6 text-white space-y-5">
+              <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <img
+                    src="/assets/aistudio/aws-white_69ca3422.png"
+                    alt="AWS"
+                    width={34}
+                    height={20}
+                    className="h-5 w-auto object-contain shrink-0"
+                  />
+                  <span
+                    className="text-[11px] tracking-wide text-slate-300 truncate"
+                    style={{ fontFamily: 'var(--font-mono)' }}
+                  >
+                    {siteConfig.institutionFull}
+                  </span>
+                </div>
                 <span
-                  className="text-[11px] tracking-wide text-slate-300"
-                  style={{ fontFamily: 'var(--font-mono)' }}
-                >
-                  {siteConfig.institutionFull}
-                </span>
-                <span
-                  className="text-[11px] font-medium text-[#FF9900]"
+                  className="text-[11px] font-medium text-[#FF9900] shrink-0"
                   style={{ fontFamily: 'var(--font-mono)' }}
                 >
                   Student-led
                 </span>
               </div>
 
+              <div className="rounded-md overflow-hidden border border-white/10 bg-[#161D26]">
+                <img
+                  src="/assets/aistudio/club-navy_bf278215.png"
+                  alt="AWS Student Builder Group"
+                  width={3000}
+                  height={750}
+                  className="w-full h-auto block"
+                />
+              </div>
+
               <svg
-                viewBox="0 0 380 210"
-                className="w-full h-auto"
+                viewBox="0 0 380 190"
+                className="w-full h-auto block"
                 role="img"
                 aria-label="Diagram showing students collaborating on campus sites, workshops, and outreach"
               >
-                <rect x="0" y="0" width="380" height="210" fill="#161D26" />
-                <line x1="20" y1="52" x2="360" y2="52" stroke="#263140" strokeWidth="1" />
-                <line x1="20" y1="105" x2="360" y2="105" stroke="#263140" strokeWidth="1" />
-                <line x1="20" y1="158" x2="360" y2="158" stroke="#263140" strokeWidth="1" />
+                <rect x="0" y="0" width="380" height="190" fill="#161D26" />
+                <line x1="20" y1="45" x2="360" y2="45" stroke="#263140" strokeWidth="1" />
+                <line x1="20" y1="95" x2="360" y2="95" stroke="#263140" strokeWidth="1" />
+                <line x1="20" y1="145" x2="360" y2="145" stroke="#263140" strokeWidth="1" />
 
-                <rect x="24" y="34" width="94" height="58" rx="6" fill="#222D3A" stroke="#39495D" strokeWidth="1.5" />
-                <text x="36" y="58" fill="#FFFFFF" fontSize="11" fontWeight="700" fontFamily="system-ui, sans-serif">
+                <rect x="20" y="24" width="98" height="56" rx="6" fill="#222D3A" stroke="#39495D" strokeWidth="1.5" />
+                <text x="32" y="48" fill="#FFFFFF" fontSize="11" fontWeight="700" fontFamily="system-ui, sans-serif">
                   Builders
                 </text>
-                <text x="36" y="75" fill="#94A3B8" fontSize="10" fontFamily="system-ui, sans-serif">
+                <text x="32" y="65" fill="#94A3B8" fontSize="10" fontFamily="system-ui, sans-serif">
                   First-year peers
                 </text>
 
-                <path d="M 118 63 L 154 63" stroke="#FF9900" strokeWidth="2" strokeDasharray="4 4" />
-                <circle cx="136" cy="63" r="3.5" fill="#FF9900" />
+                <path d="M 118 52 L 154 52" stroke="#FF9900" strokeWidth="2" strokeDasharray="4 4" />
+                <circle cx="136" cy="52" r="3.5" fill="#FF9900" />
 
-                <rect x="154" y="34" width="102" height="58" rx="6" fill="#222D3A" stroke="#FF9900" strokeWidth="1.5" />
-                <text x="166" y="58" fill="#FFFFFF" fontSize="11" fontWeight="700" fontFamily="system-ui, sans-serif">
+                <rect x="154" y="24" width="104" height="56" rx="6" fill="#222D3A" stroke="#FF9900" strokeWidth="1.5" />
+                <text x="166" y="48" fill="#FFFFFF" fontSize="11" fontWeight="700" fontFamily="system-ui, sans-serif">
                   Workshops
                 </text>
-                <text x="166" y="75" fill="#FF9900" fontSize="10" fontFamily="system-ui, sans-serif">
+                <text x="166" y="65" fill="#FF9900" fontSize="10" fontFamily="system-ui, sans-serif">
                   Beginner-friendly
                 </text>
 
-                <path d="M 256 63 L 284 63 L 284 126" stroke="#FF9900" strokeWidth="2" />
-                <circle cx="284" cy="95" r="3.5" fill="#FF9900" />
+                <path d="M 258 52 L 284 52 L 284 114" stroke="#FF9900" strokeWidth="2" />
+                <circle cx="284" cy="83" r="3.5" fill="#FF9900" />
 
-                <rect x="196" y="126" width="160" height="58" rx="6" fill="#222D3A" stroke="#39495D" strokeWidth="1.5" />
-                <text x="210" y="150" fill="#FFFFFF" fontSize="11" fontWeight="700" fontFamily="system-ui, sans-serif">
+                <rect x="196" y="114" width="164" height="56" rx="6" fill="#222D3A" stroke="#39495D" strokeWidth="1.5" />
+                <text x="210" y="138" fill="#FFFFFF" fontSize="11" fontWeight="700" fontFamily="system-ui, sans-serif">
                   Campus Projects
                 </text>
-                <text x="210" y="167" fill="#94A3B8" fontSize="10" fontFamily="system-ui, sans-serif">
+                <text x="210" y="155" fill="#94A3B8" fontSize="10" fontFamily="system-ui, sans-serif">
                   Sites, labs &amp; outreach
                 </text>
 
-                <rect x="24" y="132" width="144" height="46" rx="6" fill="#1B2430" stroke="#2D3A4B" strokeWidth="1" />
-                <text x="36" y="152" fill="#CBD5E1" fontSize="10" fontFamily="monospace">
+                <rect x="20" y="118" width="148" height="48" rx="6" fill="#1B2430" stroke="#2D3A4B" strokeWidth="1" />
+                <text x="32" y="139" fill="#CBD5E1" fontSize="10" fontFamily="monospace">
                   NO EXPERIENCE NEEDED
                 </text>
-                <text x="36" y="168" fill="#94A3B8" fontSize="10" fontFamily="system-ui, sans-serif">
+                <text x="32" y="155" fill="#94A3B8" fontSize="10" fontFamily="system-ui, sans-serif">
                   Start from zero
                 </text>
               </svg>
