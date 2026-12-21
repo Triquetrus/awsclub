@@ -52,7 +52,7 @@ export function HeroSection() {
             </h1>
 
             <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-[54ch] mb-5 sm:mb-6">
-              Learn cloud by building with other students. Beginners welcome.
+              Learn cloud by building with other students. Open to second-year RIT students only. All branches welcome. No experience needed.
             </p>
 
             <div className="mb-6 sm:mb-7">

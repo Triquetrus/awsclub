@@ -10,7 +10,7 @@ const PRIMARY_FAQS = [
   },
   {
     q: 'Who is this recruitment round for?',
-    a: 'Open to first- and second-year RIT students from any branch, including non-technical departments.',
+    a: 'Only second-year RIT students are eligible. All branches are welcome, including non-technical departments.',
   },
   {
     q: 'How are roles and responsibilities assigned?',
