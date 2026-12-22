@@ -18,7 +18,7 @@ const PRIMARY_FAQS = [
   },
   {
     q: 'How does registration work?',
-    a: 'Clicking any Register button opens our official Google Form directly. There is no coding test or fee.',
+    a: siteConfig.registrationStatus === 'closed' ? 'Registrations for this recruitment round are closed. Thank you to everyone who applied.' : 'Clicking any Register button opens our official Google Form directly. There is no coding test or fee.',
   },
 ];
 
@@ -154,10 +154,10 @@ export function FaqAndClosing() {
             <p className="text-xs sm:text-sm font-medium text-slate-300 mb-2">
               {siteConfig.recruitmentRound}
               <span aria-hidden="true" className="mx-2 text-slate-500">·</span>
-              Registration opens Google Forms
+              {siteConfig.registrationStatus === 'closed' ? 'Registrations Closed' : 'Registration opens Google Forms'}
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              Ready to learn cloud with other students?
+              {siteConfig.registrationStatus === 'closed' ? 'Thank you for your interest in our club!' : 'Ready to learn cloud with other students?'}
             </h2>
           </div>
 
@@ -172,7 +172,7 @@ export function FaqAndClosing() {
                 <span>{register.label}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
-            ) : (
+            ) : siteConfig.registrationStatus === 'closed' ? null : (
               <span className="inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-md border border-slate-600 bg-slate-800 text-slate-300 text-base font-semibold whitespace-nowrap shrink-0">
                 {register.label}
               </span>
