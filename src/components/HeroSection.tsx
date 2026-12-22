@@ -52,7 +52,7 @@ export function HeroSection() {
             </h1>
 
             <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-[54ch] mb-5 sm:mb-6">
-              Learn cloud by building with other students. Open to second-year RIT students only. All branches welcome. No experience needed.
+              Learn cloud by building with other students. {siteConfig.registrationStatus === 'closed' ? 'Thank you to all second-year students who applied.' : 'Open to second-year RIT students only. All branches welcome. No experience needed.'}
             </p>
 
             <div className="mb-6 sm:mb-7">
@@ -87,6 +87,11 @@ export function HeroSection() {
                   <span>{register.label}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </a>
+              ) : siteConfig.registrationStatus === 'closed' ? (
+                <div role="status" className="w-full rounded-xl border-l-4 border-[#FF9900] bg-[#161D26] px-6 py-5 text-white">
+                  <p className="text-xl font-bold">Registrations Closed</p>
+                  <p className="mt-1 text-sm text-slate-300">Thank you for your interest in AWS Student Builder Group at RIT.</p>
+                </div>
               ) : (
                 <span className="inline-flex items-center justify-center min-h-[46px] px-6 py-3 rounded-md border border-slate-300 bg-slate-100 text-slate-600 text-base font-semibold whitespace-nowrap shrink-0">
                   {register.label}
