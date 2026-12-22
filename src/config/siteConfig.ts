@@ -57,7 +57,7 @@ export const siteConfig: SiteConfig = {
   institutionShort: 'RIT',
   institutionFull: 'Rajarambapu Institute of Technology',
   recruitmentRound: 'Student recruitment',
-  registrationStatus: 'open',
+  registrationStatus: 'closed',
   deadlineIst: null,
   verifiedContact: null,
   ritLogoSrc: '/assets/web/rit-logo.png',
@@ -66,5 +66,5 @@ export const siteConfig: SiteConfig = {
     clubEmail: 'awssbg@ritindia.edu',
   },
   canonicalSiteUrl: 'https://awsclub-rit.vercel.app/',
-  formResponderUrl: 'https://forms.gle/xs2fhzgeBJMfphLQ8',
+  formResponderUrl: null,
 };
